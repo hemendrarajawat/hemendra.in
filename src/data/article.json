@@ -1,0 +1,11 @@
+{
+  "subscribe": {
+    "heading": "Follow along",
+    "body": "New notes land in your feed reader as I publish them. No account, no newsletter, and you can leave any time by removing the feed.",
+    "small_print": "New to feeds? A feed reader is a free app that collects new posts in one place. Free, open-source options: <a href=\"https://netnewswire.com/\" target=\"_blank\" rel=\"noopener noreferrer\">NetNewsWire</a> (iPhone, iPad, Mac), <a href=\"https://github.com/spacecowboy/Feeder\" target=\"_blank\" rel=\"noopener noreferrer\">Feeder</a> (Android), <a href=\"https://hyliu.me/fluent-reader/\" target=\"_blank\" rel=\"noopener noreferrer\">Fluent Reader</a> (Windows, Mac, Linux) or <a href=\"https://www.thunderbird.net/\" target=\"_blank\" rel=\"noopener noreferrer\">Thunderbird</a> (desktop email, with feeds built in)."
+  },
+  "end_cta": {
+    "blog": "Spotted a mistake, or have a question about this note?",
+    "project": "Questions about this project, or something that looks broken?"
+  }
+}

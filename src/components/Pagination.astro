@@ -1,0 +1,18 @@
+---
+interface Props {
+  page: number;
+  totalPages: number;
+  base: string;
+}
+const { page, totalPages, base } = Astro.props;
+const pageUrl = (n: number) => (n <= 1 ? `${base}/` : `${base}/page/${n}/`);
+---
+{totalPages > 1 && (
+  <nav class="pagination" aria-label="Pagination">
+    <span class="page-info">Page {page} of {totalPages}</span>
+    <div class="page-links">
+      {page > 1 && <a class="btn sm" href={pageUrl(page - 1)} rel="prev">← Newer</a>}
+      {page < totalPages && <a class="btn sm" href={pageUrl(page + 1)} rel="next">Older →</a>}
+    </div>
+  </nav>
+)}

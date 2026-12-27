@@ -1,9 +1,4 @@
 {
-    "frontMatter.content.autoUpdateDate": true,
-    "frontMatter.content.fmHighlight": true,
-    "frontMatter.dashboard.openOnStart": false,
-    "[markdown]": {
-    },
     "editor.tabSize": 4,
     "editor.detectIndentation": false
 }

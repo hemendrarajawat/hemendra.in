@@ -1,0 +1,30 @@
+{
+  "lede": "A <mark>Salesforce technical lead</mark> at Deloitte. I <mark class=\"m2\">lead a team</mark>, stay close to the architecture, and turn enterprise Salesforce and GenAI ideas into things that <mark class=\"m3\">ship</mark>. After hours I build ML experiments and write in the open.",
+  "ethos": "My goal is to maintain a life I don't need a vacation from.",
+  "stats": [
+    { "n": "9+", "label": "years on the Salesforce platform", "c": "butter" },
+    { "n": "12–15", "label": "people on the team I lead", "c": "sky" },
+    { "n": "~40k", "label": "call transcripts summarized by GenAI, every week", "c": "sage" },
+    { "n": "95%", "label": "positive feedback from the agents who use it", "c": "blush" }
+  ],
+  "how_i_work": [
+    {
+      "n": "01",
+      "title": "Still hands-on with the build",
+      "text": "I design the solution and read the code. Agentforce voice and chat bots, a GenAI summarization engine, Omni-Channel routing: I architect them and stay close while the team builds.",
+      "c": "sky"
+    },
+    {
+      "n": "02",
+      "title": "Lead a team, not just a backlog",
+      "text": "I run concurrent Sales and Service tracks, set direction, unblock people, and mentor developers so more of the team can own hard problems.",
+      "c": "butter"
+    },
+    {
+      "n": "03",
+      "title": "Judged on outcomes",
+      "text": "The call-summary engine is the example I point to: a summary in about a minute instead of a long wait, and agents who say it helps.",
+      "c": "sage"
+    }
+  ]
+}

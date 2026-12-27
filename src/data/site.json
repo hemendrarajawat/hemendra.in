@@ -1,0 +1,24 @@
+{
+  "url": "https://hemendra.in",
+  "repo": "https://github.com/hemendrarajawat/hemendra.in",
+  "name": "Hemendra Singh Rajawat",
+  "description": "Senior Consultant at Deloitte leading Salesforce, Agentforce and GenAI delivery. Writing about machine learning, AI agents and technical leadership in the open.",
+  "email": "hemendra.rajawat@outlook.com",
+  "gaId": "G-9VJ1M639JP",
+  "resume": "/home/hemendra_resume.pdf",
+  "social": {
+    "linkedin": "https://www.linkedin.com/in/hsrajawat/",
+    "github": "https://github.com/hemendrarajawat",
+    "kaggle": "https://www.kaggle.com/hemendrasr",
+    "youtube": "",
+    "x": "",
+    "instagram": ""
+  },
+  "nav": [
+    { "href": "/about/", "label": "About me" },
+    { "href": "/experience/", "label": "Career" },
+    { "href": "/projects/", "label": "Projects" },
+    { "href": "/blog/", "label": "Blog" }
+  ],
+  "footer_cta": "Got a project, a Salesforce or machine learning question, or a correction to one of my notes? I'd love to hear from you."
+}

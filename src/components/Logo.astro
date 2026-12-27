@@ -1,0 +1,7 @@
+---
+// A square logo tile. The name sits next to it in the text, so the image is decorative.
+import Picture from './Picture.astro';
+interface Props { src?: string; size?: 'md' | 'lg' }
+const { src, size = 'md' } = Astro.props;
+---
+{src && <span class={`logo ${size}`}><Picture src={src} alt="" width={96} height={96} widths={[96, 192]} sizes="70px" loading="lazy" /></span>}

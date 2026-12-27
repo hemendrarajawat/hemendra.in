@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import miscData from '../data/misc.json';
+---
+<Base title="Page not found" description="This page doesn't exist, or it moved." noindex>
+  <section class="notfound field">
+    <div class="wrap">
+      <div class="big display" aria-hidden="true">404</div>
+      <h1 style="font-size:clamp(1.5rem,1.2rem + 1.2vw,2.1rem);font-weight:700">{miscData.not_found.heading}</h1>
+      <p class="sub" style="margin-top:.8rem;max-width:34rem;font-size:1rem" set:html={miscData.not_found.body} />
+    </div>
+  </section>
+</Base>

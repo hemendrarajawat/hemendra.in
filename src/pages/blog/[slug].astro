@@ -1,0 +1,10 @@
+---
+import ArticlePage from '../../components/ArticlePage.astro';
+import { getPosts } from '../../lib/content';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p, i) => ({ params: { slug: p.id }, props: { entry: p, next: posts[i - 1], prev: posts[i + 1] } }));
+}
+const { entry, next, prev } = Astro.props;
+---
+<ArticlePage entry={entry} section="blog" next={next} prev={prev} />

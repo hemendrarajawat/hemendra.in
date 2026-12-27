@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/career.css';
+import Logo from '../../components/Logo.astro';
+import { getRoles, spanLabel, durationLabel } from '../../lib/content';
+export async function getStaticPaths() {
+  const roles = await getRoles();
+  return roles.map((r, i) => ({ params: { slug: r.id }, props: { role: r, newer: roles[i - 1], older: roles[i + 1] } }));
+}
+const { role, newer, older } = Astro.props;
+---
+<Base title={`${role.data.title}, ${role.data.company}`} description={`${role.data.title} at ${role.data.company}, ${spanLabel(role)}.`}>
+  <header class="page-head field">
+    <div class="wrap">
+      <a class="back" href="/experience/">Career</a>
+      <h1 class="display" style={`font-size:${role.data.title.length > 20 ? "clamp(1.85rem,1.35rem + 2vw,2.75rem)" : "clamp(2rem,1.4rem + 2.4vw,3.15rem)"}`}>{role.data.title}</h1>
+      <p class="sub role-org"><Logo src={role.data.logo} size="lg" /><span>{role.data.company}{role.data.place && ` · ${role.data.place}`}</span></p>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <dl class="role-facts">
+      <div><dt>When</dt><dd>{spanLabel(role)}</dd></div>
+      <div><dt>Duration</dt><dd>{durationLabel(role.months)}{role.current && ' so far'}</dd></div>
+      <div><dt>Type</dt><dd>{role.data.employment}</dd></div>
+    </dl>
+    {(role.data.summary || role.data.highlights.length > 0) && (
+      <section class="role-body" aria-labelledby={role.data.highlights.length > 0 ? 'rb-h' : undefined}>
+        {role.data.summary && <p class="lead-sum">{role.data.summary}</p>}
+        {role.data.highlights.length > 0 && (<>
+          <h2 id="rb-h">Selected accomplishments</h2>
+          <ul class="points">{role.data.highlights.map((h) => <li>{h}</li>)}</ul>
+        </>)}
+      </section>
+    )}
+    <nav class="pager" aria-label="Adjacent roles">
+      {older ? <a href={`/experience/${older.id}/`}><small>Before</small>{older.data.title}, {older.data.company}</a> : <span></span>}
+      {newer && <a href={`/experience/${newer.id}/`}><small>After</small>{newer.data.title}, {newer.data.company}</a>}
+    </nav>
+  </div>
+</Base>

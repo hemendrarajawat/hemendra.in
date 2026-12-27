@@ -1,0 +1,55 @@
+{
+  "subtitle": "A technical lead who still reads the code, and still builds after hours.",
+  "story": [
+    "I'm Hemendra, a <strong>Salesforce technical lead</strong> at Deloitte in Gurugram. I lead a team of 12–15 people who build enterprise Salesforce and GenAI programs for financial-services and healthcare clients: Agentforce voice and chat bots, call summarization, Omni-Channel routing and patient portals.",
+    "I started in 2017 as a developer, writing Apex, Lightning components and integrations. I still enjoy the technical part, which is why I read the designs and code I ask a team to build. Leading came gradually, and it asks for both halves of me: the engineer who wants it correct, and the person who wants a team to be good at it. <a href=\"/experience/\">The full career is here.</a>"
+  ],
+  "principles": [
+    {
+      "t": "Stay close to the build",
+      "d": "I review designs and pull requests, and sketch the architecture before anyone writes a line, so what we promise is what we can build."
+    },
+    {
+      "t": "Make the plan visible",
+      "d": "A team moves faster when everyone can see the target, the order of work and the risks."
+    },
+    {
+      "t": "Grow people, not only output",
+      "d": "I hand over real problems, explain the why, and stay close enough to catch a fall."
+    },
+    {
+      "t": "Measure what matters",
+      "d": "Demos impress, adoption convinces. I agree on a number early and then go and check it."
+    }
+  ],
+  "after": [
+    {
+      "t": "Going deeper on ML & AI",
+      "c": "sky",
+      "d": "Exploring reinforcement learning, computer vision and foundational ML math alongside the day job, one experiment and notebook at a time.",
+      "href": "",
+      "link": ""
+    },
+    {
+      "t": "Learning on my own",
+      "c": "butter",
+      "d": "Courses, Kaggle notebooks and a habit of writing things down. My machine learning notes are on the blog.",
+      "href": "/blog/",
+      "link": "Read the notes"
+    },
+    {
+      "t": "Building projects",
+      "c": "sage",
+      "d": "Small apps and experiments, some of them vibe coded with an AI pair. I like how fast an idea becomes something you can click.",
+      "href": "/projects/",
+      "link": "See the projects"
+    },
+    {
+      "t": "Cycling, and cold drinks",
+      "c": "blush",
+      "d": "Long rides are how I reset. And yes, I'll take something cold over a hot mug any day.",
+      "href": "",
+      "link": ""
+    }
+  ]
+}

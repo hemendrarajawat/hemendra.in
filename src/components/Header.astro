@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+import { SITE } from '../lib/content';
+const path = Astro.url.pathname;
+const links = SITE.nav;
+const cur = (h: string) => (path.startsWith(h) ? 'page' : undefined);
+---
+<header class="bar" data-bar>
+  <div class="wrap bar-in">
+    <a class="brand" href="/" aria-label="Hemendra Singh Rajawat, home">
+      <Picture class="avatar" src="/home/me.jpg" alt="" width={40} height={40} widths={[80, 160]} sizes="40px" />
+      <span><span class="b-full">Hemendra Singh Rajawat</span><span class="b-short" aria-hidden="true">Hemendra</span></span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Primary">
+      {links.map((l) => <a href={l.href} aria-current={cur(l.href)}>{l.label}</a>)}
+    </nav>
+    <button class="tool" type="button" data-open-palette aria-label="Search the site">
+      <Icon name="search" />
+      <span class="lbl">Search</span><kbd>/</kbd>
+    </button>
+    <button class="tool" type="button" id="theme-toggle" aria-label="Switch between light and dark">
+      <svg id="t-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      <svg id="t-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </button>
+    <a class="tool hi" href={`mailto:${SITE.email}`} aria-label="Say hi by email"><Icon name="mail" /><span class="lbl">Say hi</span></a>
+    <button class="tool menu-btn" type="button" data-menu aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+</header>

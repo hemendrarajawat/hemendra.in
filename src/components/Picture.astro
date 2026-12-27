@@ -1,0 +1,70 @@
+---
+import { preparePicture } from '../lib/images.mjs';
+
+interface Props {
+  src: string;
+  alt?: string;
+  class?: string;
+  widths?: number[];
+  sizes?: string;
+  width?: number;
+  height?: number;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  draggable?: boolean;
+  desktopOnly?: boolean | string;
+}
+
+const {
+  src,
+  alt = '',
+  class: cls,
+  widths = [480, 800, 1280],
+  sizes = '100vw',
+  width: widthProp,
+  height: heightProp,
+  loading,
+  decoding = 'async',
+  fetchpriority,
+  draggable,
+  desktopOnly = false,
+} = Astro.props;
+
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const desktopMedia = typeof desktopOnly === 'string' ? desktopOnly : desktopOnly ? '(max-width: 819px)' : '';
+const pic = await preparePicture(src, { widths, optimize: import.meta.env.PROD });
+const w = widthProp ?? pic.width;
+const h = heightProp ?? pic.height;
+const hasSources = Boolean(pic.avifSrcset || pic.webpSrcset || desktopMedia);
+---
+{hasSources ? (
+  <picture style="display:contents">
+    {desktopMedia && <source media={desktopMedia} srcset={BLANK} />}
+    {pic.avifSrcset && <source type="image/avif" srcset={pic.avifSrcset} sizes={sizes} />}
+    {pic.webpSrcset && <source type="image/webp" srcset={pic.webpSrcset} sizes={sizes} />}
+    <img
+      src={pic.src}
+      alt={alt}
+      class={cls}
+      width={w}
+      height={h}
+      loading={loading}
+      decoding={decoding}
+      fetchpriority={fetchpriority}
+      draggable={draggable === false ? 'false' : undefined}
+    />
+  </picture>
+) : (
+  <img
+    src={pic.src}
+    alt={alt}
+    class={cls}
+    width={w}
+    height={h}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+    draggable={draggable === false ? 'false' : undefined}
+  />
+)}

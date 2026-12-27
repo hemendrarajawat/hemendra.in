@@ -1,0 +1,31 @@
+---
+import { getRoles, durationLabel, spanLabel } from '../lib/content';
+import Logo from './Logo.astro';
+const roles = await getRoles();
+const y0 = Math.floor(Math.min(...roles.map((r) => r.startIdx)) / 12);
+const min = y0 * 12;
+const max = Math.max(...roles.map((r) => r.endIdx)) + 1;
+const span = max - min;
+const ticks: { y: number; p: number }[] = [];
+for (let y = y0; y * 12 < max; y += 1) ticks.push({ y, p: ((y * 12 - min) / span) * 100 });
+const labelled = ticks.filter((t) => t.y % 2 === 0);
+---
+<div class="gantt">
+  <div class="g-axis" aria-hidden="true">
+    <span class="lead"></span>
+    <div class="track">{labelled.map((t) => <span style={`left:${t.p}%`}>{t.y}</span>)}</div>
+  </div>
+  <ol aria-label="Career, newest first">
+    {roles.map((r) => (
+      <li>
+        <a class="g-row" href={`/experience/${r.id}/`}>
+          <div class="g-id"><Logo src={r.data.logo} /><div><b>{r.data.title}</b><small>{r.data.company}<br />{spanLabel(r)}, <span class="nw">{durationLabel(r.months)}</span></small></div></div>
+          <div class="track" aria-hidden="true">
+            {ticks.map((t) => <i class="tick" style={`left:${t.p}%`}></i>)}
+            <span class:list={['bar-seg', r.current && 'cur']} style={`left:${((r.startIdx - min) / span) * 100}%;width:${(r.months / span) * 100}%`}></span>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>

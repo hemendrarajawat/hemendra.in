@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import '../styles/article.css';
+import { fmtDate } from '../lib/content';
+const entry = (await getEntry('pages', 'privacy'))!;
+const { Content } = await render(entry);
+---
+<Base title={entry.data.title} description={entry.data.description}>
+  <header class="page-head field">
+    <div class="wrap">
+      <h1 class="display">{entry.data.title}</h1>
+      {(entry.data.lastmod ?? entry.data.date) && <p class="sub">Last updated {fmtDate((entry.data.lastmod ?? entry.data.date)!)}</p>}
+    </div>
+  </header>
+  <div class="wrap page-body"><div class="prose legal"><Content /></div></div>
+</Base>

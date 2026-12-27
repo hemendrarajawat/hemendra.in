@@ -1,0 +1,19 @@
+---
+import { getRoles, durationLabel, spanLabel } from '../lib/content';
+const roles = (await getRoles()).slice().reverse();
+---
+<div class="path">
+  <ol aria-label="Career, oldest first">
+    {roles.map((r, i) => (
+      <li class="rv" style={`--d:${i * 70}ms`}>
+        <a class="stop" href={`/experience/${r.id}/`}>
+          {r.current && <span class="now"><i aria-hidden="true"></i>Now</span>}
+          <span class="yr">{r.data.start.slice(0, 4)}</span>
+          <b>{r.data.title}</b>
+          <small>{r.data.company.replace(/ \(.*\)$/, '')}<br />{spanLabel(r)} · <span class="nw">{durationLabel(r.months)}</span></small>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <div class="path-pad" aria-hidden="true"></div>
+</div>

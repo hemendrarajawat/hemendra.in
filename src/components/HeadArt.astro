@@ -1,0 +1,20 @@
+---
+import Art from './Art.astro';
+interface Props { kind: 'writing' | 'tags' | 'search' }
+const { kind } = Astro.props;
+---
+<div class="head-art" aria-hidden="true">
+  {kind === 'writing' && (<>
+    <Art kind="pencil" class="ha" style="--x:6;--y:46;--w:76;--r:-24deg" />
+    <Art kind="spark" class="ha sp" style="--x:78;--y:6;--w:10;--r:0deg" />
+    <Art kind="plant" class="ha" style="--x:66;--y:52;--w:26;--r:5deg" />
+  </>)}
+  {kind === 'tags' && (<>
+    <Art kind="stamp" class="ha" style="--x:20;--y:14;--w:46;--r:-8deg" />
+    <Art kind="spark" class="ha sp" style="--x:72;--y:10;--w:12;--r:0deg" />
+  </>)}
+  {kind === 'search' && (<>
+    <Art kind="mug" class="ha" style="--x:24;--y:20;--w:44;--r:-6deg" />
+    <Art kind="spark" class="ha sp" style="--x:74;--y:12;--w:12;--r:0deg" />
+  </>)}
+</div>

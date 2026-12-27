@@ -1,0 +1,5 @@
+{
+  "description": "Projects I have built: an RL-ready Snake game, a household alert manager, an image classifier and a few Salesforce tools.",
+  "subtitle": "Things I build outside the day job: machine learning taken from raw data to something you can open, an app for the household, and a few tools for Salesforce developers.",
+  "lede": "Each one has its own write-up: why it exists, how it is put together, and what I would do differently."
+}

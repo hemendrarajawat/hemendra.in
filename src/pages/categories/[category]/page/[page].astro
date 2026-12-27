@@ -1,0 +1,39 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import '../../../../styles/listings.css';
+import PostRow from '../../../../components/PostRow.astro';
+import Pagination from '../../../../components/Pagination.astro';
+import { getPosts, catsOf, titleCase, uniq, PAGE_SIZE } from '../../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const paths = [];
+  for (const category of uniq(posts.flatMap(catsOf))) {
+    const filtered = posts.filter((p) => catsOf(p).includes(category));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    for (let page = 2; page <= totalPages; page++) {
+      paths.push({
+        params: { category, page: String(page) },
+        props: { page, totalPages, pagePosts: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) },
+      });
+    }
+  }
+  return paths;
+}
+
+const { category } = Astro.params;
+const { page, totalPages, pagePosts } = Astro.props;
+---
+<Base title={`${titleCase(category!)} — Page ${page}`} description={`Notes in the ${titleCase(category!)} category.`}>
+  <header class="page-head field">
+    <div class="wrap">
+      <a class="back" href="/categories/">All categories</a>
+      <h1 class="display">{titleCase(category!)}</h1>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <h2 class="sr-only">Notes — Page {page}</h2>
+    <ul class="rows">{pagePosts.map((p) => <PostRow post={p} />)}</ul>
+    <Pagination page={page} totalPages={totalPages} base={`/categories/${category}`} />
+  </div>
+</Base>

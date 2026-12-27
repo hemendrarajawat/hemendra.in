@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+import { SITE, SOCIALS } from '../lib/content';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-id">
+        <Picture class="foot-wave" src="/illustrations/hemendra-wave.webp" alt="" widths={[160, 320]} sizes="(max-width: 700px) 96px, 128px" loading="lazy" />
+        <p class="foot-say">Say <em>hi.</em></p>
+      </div>
+      <div>
+        <p class="foot-ask">{SITE.footer_cta}</p>
+        <div class="foot-cta">
+          <a class="fbtn main" href={`mailto:${SITE.email}`}><Icon name="mail" />Let's talk</a>
+          <a class="fbtn" href={SITE.resume} download="Hemendra Singh Rajawat - Resume.pdf"><Icon name="download" />Resume</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-links">
+      {SOCIALS.map((s) => <a class="fbtn" href={s.href} rel="me noopener"><Icon name={s.icon} />{s.label}</a>)}
+      <a class="fbtn" href="/rss.xml"><Icon name="rss" />RSS feed</a>
+    </div>
+    <div class="foot-base">
+      <p>© 2022–{year} {SITE.name}</p>
+      <nav aria-label="Footer">
+        <a href="/privacy/">Privacy</a>
+        <a href="/tags/">Tags</a>
+        <a href="/search/">Search</a>
+        <a href={SITE.repo} rel="noopener">Source</a>
+      </nav>
+    </div>
+  </div>
+</footer>

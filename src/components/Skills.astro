@@ -1,0 +1,13 @@
+---
+import { SKILLS } from '../lib/profile';
+---
+<div class="skills" aria-label="Skills">
+  {SKILLS.map((g) => (
+    <div class="skill-group">
+      <h3>{g.group}</h3>
+      <ul class="pills">
+        {g.items.map((s) => <li class="pill" style={`--c:var(--${g.c})`}>{s}</li>)}
+      </ul>
+    </div>
+  ))}
+</div>

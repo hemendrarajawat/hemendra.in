@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import articleData from '../data/article.json';
+const feed = new URL('/rss.xml', Astro.site).href;
+const { subscribe } = articleData;
+---
+<section class="subscribe" id="subscribe" aria-labelledby="subscribe-h">
+  <div>
+    <h2 id="subscribe-h">{subscribe.heading}</h2>
+    <p>{subscribe.body}</p>
+    <small set:html={subscribe.small_print} />
+  </div>
+  <div class="actions">
+    <a class="btn rss sm" href="/rss.xml"><Icon name="rss" class="ic" />RSS feed</a>
+    <button class="btn sm" type="button" data-copy={feed}><Icon name="copy" class="ic" /><span>Copy feed link</span></button>
+  </div>
+</section>

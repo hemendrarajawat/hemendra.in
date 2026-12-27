@@ -1,0 +1,44 @@
+---
+import HeadArt from '../../components/HeadArt.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/listings.css';
+import PostRow from '../../components/PostRow.astro';
+import Subnav from '../../components/Subnav.astro';
+import Pagination from '../../components/Pagination.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, tagsOf, catsOf, titleCase, uniq, PAGE_SIZE } from '../../lib/content';
+import blogData from '../../data/blog.json';
+const posts = await getPosts();
+const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+const pagePosts = posts.slice(0, PAGE_SIZE);
+const paginated = totalPages > 1;
+const tags = uniq(posts.flatMap(tagsOf));
+const cats = uniq(posts.flatMap(catsOf)).map((c) => ({
+  key: c,
+  href: `/categories/${c}/`,
+  label: titleCase(c),
+  count: posts.filter((p) => catsOf(p).includes(c)).length,
+}));
+---
+<Base title="Blog" description={blogData.description}>
+  <header class="page-head field">
+    <div class="wrap">
+      <HeadArt kind="writing" />
+      <h1 class="display">Blog</h1>
+      <p class="sub">{blogData.subtitle}</p>
+      <div class="actions"><a class="btn rss" href="/rss.xml"><Icon name="rss" class="ic" />Subscribe via RSS</a><a class="btn" href="/search/"><Icon name="search" class="ic" />Search notes</a></div>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <h2 class="sr-only">All notes</h2>
+    <Subnav
+      label="Filter notes by topic"
+      mode={paginated ? 'links' : 'filter'}
+      items={[{ label: 'All', key: '', href: '/blog/', active: true, count: posts.length }, ...cats]}
+    />
+    <ul class="rows">{pagePosts.map((p) => <PostRow post={p} />)}</ul>
+    {!paginated && <p class="filter-empty" data-filter-empty hidden>Nothing here yet.</p>}
+    <Pagination page={1} totalPages={totalPages} base="/blog" />
+    <div class="tagline">{tags.map((t) => <a class="tag" href={`/tags/${t}/`}>#{t}</a>)}</div>
+  </div>
+</Base>
