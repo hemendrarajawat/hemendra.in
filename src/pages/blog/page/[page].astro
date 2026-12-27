@@ -1,0 +1,57 @@
+---
+import HeadArt from '../../../components/HeadArt.astro';
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/listings.css';
+import PostRow from '../../../components/PostRow.astro';
+import Subnav from '../../../components/Subnav.astro';
+import Pagination from '../../../components/Pagination.astro';
+import Icon from '../../../components/Icon.astro';
+import { getPosts, tagsOf, catsOf, titleCase, uniq, PAGE_SIZE } from '../../../lib/content';
+import blogData from '../../../data/blog.json';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  if (totalPages <= 1) return [];
+  const tags = uniq(posts.flatMap(tagsOf));
+  const cats = uniq(posts.flatMap(catsOf)).map((c) => ({
+    key: c,
+    href: `/categories/${c}/`,
+    label: titleCase(c),
+    count: posts.filter((p) => catsOf(p).includes(c)).length,
+  }));
+  return Array.from({ length: totalPages - 1 }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        page,
+        totalPages,
+        total: posts.length,
+        pagePosts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+        cats,
+        tags,
+      },
+    };
+  });
+}
+
+const { page, totalPages, total, pagePosts, cats, tags } = Astro.props;
+---
+<Base title={`Blog — Page ${page}`} description={blogData.description}>
+  <header class="page-head field">
+    <div class="wrap">
+      <HeadArt kind="writing" />
+      <h1 class="display">Blog</h1>
+      <p class="sub">{blogData.subtitle}</p>
+      <div class="actions"><a class="btn rss" href="/rss.xml"><Icon name="rss" class="ic" />Subscribe via RSS</a><a class="btn" href="/search/"><Icon name="search" class="ic" />Search notes</a></div>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <h2 class="sr-only">Notes — Page {page}</h2>
+    <Subnav label="Filter notes by topic" mode="links" items={[{ label: 'All', href: '/blog/', active: true, count: total }, ...cats]} />
+    <ul class="rows">{pagePosts.map((p) => <PostRow post={p} />)}</ul>
+    <Pagination page={page} totalPages={totalPages} base="/blog" />
+    <div class="tagline">{tags.map((t) => <a class="tag" href={`/tags/${t}/`}>#{t}</a>)}</div>
+  </div>
+</Base>

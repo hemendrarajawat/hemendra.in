@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import '../styles/article.css';
+import '../styles/listings.css';
+import Subscribe from './Subscribe.astro';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+import { fmtDate, readingMinutes, tagsOf, catsOf, titleCase, SITE, type Post, type Project } from '../lib/content';
+import articleData from '../data/article.json';
+interface Props { entry: Post | Project; section: 'blog' | 'projects'; prev?: Post | Project; next?: Post | Project }
+const { entry, section, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+// Outline numbering (1, 1.1, 1.1.1) so the hierarchy reads at a glance.
+const counts = [0, 0, 0];
+const toc = headings
+  .filter((h) => h.depth >= 2 && h.depth <= 4)
+  .map((h) => {
+    const i = h.depth - 2;
+    counts[i]++;
+    for (let k = i + 1; k < 3; k++) counts[k] = 0;
+    return { ...h, num: counts.slice(0, i + 1).join('.') };
+  });
+const tags = tagsOf(entry);
+const label = section === 'blog' ? 'Blog' : 'Projects';
+const isProject = section === 'projects';
+const cover = entry.data.cover?.image;
+const pubDate = entry.data.date;
+const modDate = entry.data.lastmod ?? pubDate;
+const updated = pubDate && entry.data.lastmod && +entry.data.lastmod - +pubDate > 864e5 * 7 ? entry.data.lastmod : undefined;
+const hasMath = entry.rendered?.html?.includes('class="katex"') ?? /(?:^|[^\\])\$(?!\d)/.test(entry.body ?? '');
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': isProject ? 'CreativeWork' : 'BlogPosting',
+  headline: entry.data.title,
+  description: entry.data.description,
+  ...(pubDate ? { datePublished: pubDate.toISOString() } : {}),
+  ...(modDate ? { dateModified: modDate.toISOString() } : {}),
+  author: { '@type': 'Person', name: SITE.name, url: `${SITE.url}/` },
+  image: new URL(cover ?? '/og.png', SITE.url).href,
+  keywords: tags.join(', '),
+};
+---
+<Base title={entry.data.title} description={entry.data.description} image={cover ?? '/og.png'} type="article" published={pubDate} modified={entry.data.lastmod} jsonLd={ld} math={hasMath} preloadImage={cover && !isProject ? { src: cover, widths: [480, 800, 1136, 1536], sizes: '(max-width: 820px) 94vw, 1136px' } : undefined}>
+  <div class="progress" aria-hidden="true"></div>
+  <article>
+    <header class="article-head field">
+      <div class="wrap">
+        <div class="head-row"><a class="back" href={`/${section}/`}>{label}</a></div>
+        <h1 class="display">{entry.data.title}</h1>
+        {entry.data.description && <p class="dek">{entry.data.description}</p>}
+        <dl class="facts">
+          {pubDate && <div><dt>Published</dt><dd><time datetime={pubDate.toISOString()}>{fmtDate(pubDate)}</time></dd></div>}
+          {!isProject && <div><dt>Reading time</dt><dd>{readingMinutes(entry.body)} min</dd></div>}
+          {!isProject && <div class="fact-rss"><dt class="sr-only">Subscribe</dt><dd><a href="/rss.xml" title="Follow new notes in a feed reader"><Icon name="rss" />RSS feed</a></dd></div>}
+          {updated && <div><dt>Updated</dt><dd>{fmtDate(updated)}</dd></div>}
+          {isProject && entry.data.stack.length > 0 && <div><dt>Built with</dt><dd>{entry.data.stack.join(', ')}</dd></div>}
+          {isProject && entry.data.links.map((l) => <div><dt>{l.label}</dt><dd><a href={l.href} rel="noopener">{new URL(l.href).hostname.replace(/^www\./, '')}</a></dd></div>)}
+          {entry.data.draft && <div><dt>Status</dt><dd>Draft, not published</dd></div>}
+        </dl>
+      </div>
+    </header>
+    <div class="wrap">
+      {cover && !isProject && <figure class="cover"><Picture src={cover} alt="" widths={[480, 800, 1136, 1536]} sizes="(max-width: 820px) 94vw, 1136px" fetchpriority="high" decoding="sync" /></figure>}
+      <div class="article-layout">
+        <div class="article-col">
+          {toc.length > 2 && (
+            <details class="toc">
+              <summary>Table of contents <small>{toc.filter((h) => h.depth === 2).length} sections</small></summary>
+              <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}><span class="n">{h.num}</span><span>{h.text}</span></a></li>)}</ol>
+            </details>
+          )}
+          <div class="prose"><Content /></div>
+          {(tags.length > 0 || (!isProject && catsOf(entry).length > 0)) && (
+            <div class="tagline">{!isProject && catsOf(entry).map((c) => <a class="tag cat" href={`/categories/${c}/`}>{titleCase(c)}</a>)}{tags.map((t) => <a class="tag" href={`/tags/${t}/`}>#{t}</a>)}</div>
+          )}
+          <div class="end-cta">
+            <p>{isProject ? articleData.end_cta.project : articleData.end_cta.blog}</p>
+            <a class="btn sm solid" href={`mailto:${SITE.email}?subject=${encodeURIComponent(entry.data.title)}`}><Icon name="mail" class="ic" />Say hi</a>
+          </div>
+          {!isProject && <Subscribe />}
+          {(prev || next) && (
+            <nav class="pager" aria-label="More">
+              {prev && <a href={`/${section}/${prev.id}/`} rel="prev"><small>Older</small>{prev.data.title}</a>}
+              {next && <a href={`/${section}/${next.id}/`} rel="next"><small>Newer</small>{next.data.title}</a>}
+            </nav>
+          )}
+        </div>
+      </div>
+    </div>
+  </article>
+</Base>

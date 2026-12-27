@@ -1,0 +1,65 @@
+---
+import Art from './Art.astro';
+import Picture from './Picture.astro';
+import { SITE } from '../lib/content';
+---
+<div class="desk" data-desk role="group" aria-label="A little desk of things about me. On a computer you can drag them around.">
+  <div class="desk-top" aria-hidden="true"></div>
+
+  <a class="obj notebook" href="/blog/" style="--x:1;--y:2;--w:46;--r:-4deg;--i:2">
+    <span class="in">
+      <b class="ring-holes" aria-hidden="true"></b>
+      <span class="nb-title">notes to self</span>
+      <svg class="chart" viewBox="0 0 200 118" aria-hidden="true" focusable="false">
+        <path d="M16 8V102H192" fill="none" stroke="#2C2A33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        <g fill="#F26B3F"><circle cx="34" cy="88" r="4" /><circle cx="48" cy="80" r="4" /><circle cx="58" cy="90" r="4" /><circle cx="76" cy="70" r="4" /><circle cx="92" cy="74" r="4" /><circle cx="104" cy="58" r="4" /></g>
+        <g fill="#4C7FC8"><circle cx="116" cy="62" r="4" /><circle cx="130" cy="44" r="4" /><circle cx="146" cy="50" r="4" /><circle cx="158" cy="34" r="4" /><circle cx="172" cy="38" r="4" /><circle cx="182" cy="22" r="4" /></g>
+        <path d="M22 96 186 24" fill="none" stroke="#2C2A33" stroke-width="2.4" stroke-dasharray="6 6" stroke-linecap="round" />
+      </svg>
+      <span class="nb-cap">learning in public <span aria-hidden="true">→</span></span>
+    </span>
+    <span class="sr-only"> — read my notes on machine learning</span>
+  </a>
+
+  <a class="obj sticky" href="/#about" style="--x:63;--y:0;--w:32;--r:5deg;--i:3">
+    <span class="in">
+      <i class="tape" aria-hidden="true"></i>
+      <span><b>by day</b>Apex, LWC &amp; Agentforce</span>
+      <span><b>after hours</b>ML notes &amp; long rides</span>
+    </span>
+    <span class="sr-only"> — see what I do by day and after hours</span>
+  </a>
+
+  <a class="obj polaroid" href="/about/" style="--x:41;--y:28;--w:37;--r:3deg;--i:1">
+    <span class="in">
+      <i class="tape" aria-hidden="true"></i>
+      <Picture src="/illustrations/hemendra-portrait.webp" alt="" widths={[240, 360, 527]} sizes="(max-width: 939px) 32vw, 190px" fetchpriority="high" draggable={false} />
+      <span class="cap">hey, that's me!</span>
+    </span>
+    <span class="sr-only"> — read more about me</span>
+  </a>
+
+  <a class="obj cloud" href="/experience/" style="--x:70;--y:52;--w:30;--r:-5deg;--i:4" aria-label="Apex & LWC — see my experience">
+    <span class="in"><Art kind="cloud" /></span>
+  </a>
+
+  <a class="obj pizza" href="/projects/pizza-vs-icecream/" style="--x:3;--y:58;--w:15;--r:-14deg;--i:5" aria-label="Open my pizza versus ice cream classifier project">
+    <span class="in"><Art kind="pizza" /></span>
+  </a>
+  <a class="obj icecream" href="/projects/pizza-vs-icecream/" style="--x:19;--y:57;--w:12;--r:9deg;--i:6" aria-hidden="true" tabindex="-1">
+    <span class="in"><Art kind="icecream" /></span>
+  </a>
+
+  <a class="obj stamp" href={`mailto:${SITE.email}`} style="--x:45;--y:79;--w:18;--r:0deg;--i:7" aria-label="Say hi by email">
+    <span class="in"><Art kind="stamp" /></span>
+  </a>
+
+  <a class="obj mug" href="/about/#after" style="--x:68;--y:76;--w:15;--r:4deg;--i:8" aria-label="After hours: cycling and cold drinks"><span class="in"><Art kind="mug" /></span></a>
+  <div class="obj plant" style="--x:85;--y:72;--w:13;--r:3deg;--i:9" aria-hidden="true"><span class="in"><Art kind="plant" /></span></div>
+  <a class="obj pencil" href="/#writing" style="--x:5;--y:90;--w:33;--r:-7deg;--i:10" aria-label="Jump to recent blog posts"><span class="in"><Art kind="pencil" /></span></a>
+
+  <p class="drag-hint" aria-hidden="true">
+    <span>go on, click or drag things around</span>
+    <svg viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c18-6 40 0 46 24M50 32l-10-5M50 32l3-11" /></svg>
+  </p>
+</div>

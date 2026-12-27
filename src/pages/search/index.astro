@@ -1,0 +1,21 @@
+---
+import HeadArt from '../../components/HeadArt.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/listings.css';
+import miscData from '../../data/misc.json';
+---
+<Base title="Search" description="Search notes, projects and roles." noindex>
+  <header class="page-head field">
+    <div class="wrap">
+      <HeadArt kind="search" /><h1 class="display">Search</h1><p class="sub">{miscData.search.subtitle}</p></div>
+  </header>
+  <div class="wrap page-body" data-search-page>
+    <label class="search-box">
+      <span class="sr-only">Search the site</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-5-5"/></svg>
+      <input type="search" placeholder={miscData.search.placeholder} autocomplete="off" spellcheck="false" />
+    </label>
+    <h2 class="sr-only">Search results</h2>
+    <ul class="results" id="search-results" aria-live="polite"></ul>
+  </div>
+</Base>

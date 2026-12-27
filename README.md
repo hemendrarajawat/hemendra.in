@@ -1,113 +1,67 @@
-# Hemendra Singh Rajawat | Personal Portfolio & Blog
+# hemendra.in
 
-[![Hugo](https://img.shields.io/badge/Static%20Site-Hugo-orange.svg)](https://gohugo.io/)
-[![Theme](https://img.shields.io/badge/Theme-PaperMod-blue.svg)](https://github.com/adityatelange/hugo-PaperMod)
-[![Deploy Hugo site to Pages](https://github.com/hemendrarajawat/hemendra.in/actions/workflows/hugo.yml/badge.svg?branch=main)](https://github.com/hemendrarajawat/hemendra.in/actions/workflows/hugo.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+Personal site of Hemendra Singh Rajawat, built with [Astro](https://astro.build) (previously Hugo + PaperMod).
 
-This repository contains the source code for my personal website and blog: **[hemendra.in](https://hemendra.in)**.
-
-The site is a professional hub where I document my journey as a **Salesforce & TensorFlow Certified Developer**, showcase my projects, and share technical insights on enterprise development and Machine Learning.
-
----
-
-## 🚀 Technologies Used
-
-* **Framework:** [Hugo](https://gohugo.io/) (Static Site Generator)
-* **Theme:** [hugo-PaperMod](https://github.com/adityatelange/hugo-PaperMod)
-* **Deployment:** GitHub Actions & GitHub Pages
-* **Search:** Fuse.js (Built-in PaperMod search)
-* **Styling:** PostCSS / SCSS
-
----
-
-## ✨ Key Features
-
-* **Blog:** Articles on Salesforce development, TensorFlow, and Python.
-* **Projects:** Portfolio of ML models and custom Salesforce components.
-* **Archive:** Yearly organized post history for easy navigation.
-* **Search:** Real-time, fast client-side search.
-* **RSS Feed:** Stay updated via [hemendra.in/index.xml](https://hemendra.in/index.xml).
-* **Mode:** Automatic Dark/Light mode switching.
-
----
-
-## 🛠️ Local Development
-
-### Prerequisites
-
-- **Hugo (Extended)** — required for the SCSS/PostCSS pipeline. Install with Homebrew:
-
-```bash
-brew install hugo
-```
-
-- **Git** — for cloning the repo and initializing submodules.
-- **Node.js & npm** — optional; only needed if you edit or rebuild the site's SCSS/JS assets.
-
-### Setup
-
-1. Clone the repository and initialize submodules:
-
-```bash
-git clone --recurse-submodules https://github.com/hemendrarajawat/hemendra.in.git
-cd hemendra.in
-git submodule update --init --recursive
-```
-
-2. (Optional) Install Node dependencies and build assets if you change CSS/JS:
+Needs Node 22.23.4 or newer.
 
 ```bash
 npm install
-# Example asset build (check package.json for exact script):
-npm run build
+npm run dev      # http://localhost:4321
+npm run check    # type-check .astro and .ts files
+npm run build    # static output in dist/
 ```
 
-3. Run the local development server (shows drafts):
+## Design
+- Warm paper, terracotta and cobalt accents, soft pastels. Dark mode swaps the paper/ink tokens; the pastels stay fixed. Colours and spacing are CSS variables at the top of `src/styles/global.css`.
+- Type: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), self-hosted in `public/fonts/`.
+- The home hero is a desk of objects you can drag around (`src/components/Desk.astro`, behaviour in `src/scripts/site.ts`). Illustrations on the other pages are in `public/illustrations/`; small hand-built SVG art is in `src/components/Art.astro`.
+- Resume facts that don't live in a collection (stats, skills, certifications, awards, education, leadership) are in `src/lib/profile.ts`. `public/home/hemendra_resume.pdf` is the latest resume; keep the two in step.
+- Social buttons (footer, About, quick-search) come from `SOCIALS` in `src/lib/content.ts`: a profile appears once its URL is filled in `SITE.social`. The site origin and repo URL (`SITE.url`, `SITE.repo`) live there too.
 
-```bash
-hugo server -D
+## Project layout
+```
+src/
+  content/      blog, projects, experience, pages (Markdown, validated by src/content.config.ts)
+  pages/        routes: home, about, blog, projects, experience, tags, categories, search, privacy, 404, feeds
+  components/   Astro components (Desk, Art, Timeline, Subnav, Palette, ...)
+  layouts/      Base.astro (head, SEO, JSON-LD, header/footer)
+  lib/          content.ts (site settings, socials), profile.ts (resume facts), feed.ts (RSS)
+  plugins/      remark/rehype plugins used by astro.config.mjs
+  scripts/      site.ts (client-side behaviour)
+  styles/       global.css (design tokens and all styles)
+public/         static files served as-is: fonts, illustrations, logos, post images, CNAME, resume PDF
+.github/        workflows (validate, deploy), dependabot.yml, issue template
 ```
 
-4. Build for production:
+## Content
+- `src/content/blog/*.md`: notes (`draft: true` hides a post from production builds)
+- `src/content/projects/*.md`: projects (`stack`, `links`, `cover`, `accent`, `status`, `kind` in front matter)
+- `src/content/experience/*.md`: roles (`start`/`end` as `YYYY-MM`; omit `end` for current; optional `logo`, `place`, `summary`, `highlights`). The career chart and timelines are drawn from these.
+- `src/content/pages/privacy.md`: privacy policy
+- Static assets live in `public/` (images keep their old URLs; `public/CNAME` = hemendra.in)
 
-```bash
-hugo --minify
-```
+Math (`$$…$$`) is rendered at build time with KaTeX; code blocks use Shiki with light/dark themes. Escape a currency `$` in prose as `\$`, or remark-math treats the text between two dollar signs as a formula. A fenced block tagged `output` becomes a labelled "Output" panel attached to the code above it (`src/plugins/remark-output-block.mjs`), and tables get a scroll wrapper (`src/plugins/rehype-table-wrap.mjs`).
 
-5. Production preview locally (useful to test `baseURL` and minification):
+The feed is served at both `/rss.xml` and `/index.xml` (the old Hugo address, which existing subscribers use), styled by `public/rss.xsl`. Do not change post guids or links, or readers will show duplicates.
 
-```bash
-hugo server --bind 0.0.0.0 -D --baseURL "http://example.org/"
-```
+Press `/` or `⌘K` on the site for quick search (it reads `/search.json`).
 
-Notes:
+Analytics is Google Analytics 4 (`SITE.gaId` in `src/lib/content.ts`). It loads only when Do Not Track is off and stores nothing in the browser (`client_storage: 'none'`). If you change this, update `src/content/pages/privacy.md` to match.
 
-- If you don't use the asset pipeline, skip the Node/npm steps.
-- Replace `npm run build` with the exact script name from `package.json` if different.
+## CI and deploying
+Two workflows in `.github/workflows/`:
 
----
+| Workflow | Runs on | Does |
+| --- | --- | --- |
+| `validate.yml` | pull requests into `main`, manual | `npm ci`, `npm run check`, `npm run build`. Publishes nothing. |
+| `deploy.yml` | push to `main`, manual, 1st of every month | `npm ci`, `npm run build`, then publishes `dist/` to GitHub Pages. |
 
-## 📂 Project Structure
+The monthly run exists because role durations and the footer year are computed at build time. `validate.yml` uses its own concurrency group, so it can never cancel a deploy. Dependabot (`.github/dependabot.yml`) proposes GitHub Actions updates weekly and grouped npm updates monthly.
 
-- `archetypes/`: Content archetypes used when creating new posts.
-- `content/`: Markdown files for blog posts, pages, projects, and experience entries.
-- `assets/`: Source assets (SCSS, JS) processed by Hugo Pipes or external tooling.
-- `layouts/`: Template overrides and custom layouts for the site.
-- `static/`: Static files served as-is (images, PDFs, favicons, robots.txt).
-- `themes/`: Theme source (PaperMod) — usually kept as a submodule.
-- `public/`: Generated site output after running `hugo` (build artifact).
-- `config.yml`: Site configuration and params.
-- `package.json` (optional): Node build scripts and dependencies for asset tooling.
+One-time repository settings:
+- Settings → Pages → Source: **GitHub Actions**; custom domain `hemendra.in`; enforce HTTPS.
+- The old Hugo setup needed an Actions variable `HUGO_VERSION`; it is no longer used and can be deleted.
+- Optional: make the `validate` check required on `main` (Settings → Branches).
 
----
-
-## 📄 License
-
-This repository is released under the MIT License — see [LICENSE](LICENSE.md) for the full text.
-
-You are welcome to reuse the site's code, layout, and assets for your own projects. Please do not republish or reuse personal content (blog posts, personal images) without permission from the owner.
-
----
-
-**[Visit hemendra.in →](https://hemendra.in)**
+## Licence
+See `LICENSE.md`.

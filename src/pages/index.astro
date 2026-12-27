@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+import '../styles/listings.css';
+import Desk from '../components/Desk.astro';
+import Path from '../components/Path.astro';
+import Picture from '../components/Picture.astro';
+import Subnav from '../components/Subnav.astro';
+import { STATS, HOW_I_WORK, ETHOS } from '../lib/profile';
+import homeData from '../data/home.json';
+import { getPosts, getProjects, fmtShort, readingMinutes, tagsOf, SITE } from '../lib/content';
+
+const posts = (await getPosts()).slice(0, 3);
+const projects = (await getProjects()).slice(0, 3);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  image: `${SITE.url}/home/me.jpg`,
+  jobTitle: 'Salesforce Technical Lead, Senior Consultant (Technical Transformation)',
+  worksFor: { '@type': 'Organization', name: 'Deloitte' },
+  sameAs: Object.values(SITE.social).filter(Boolean),
+  alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Arya College of Engineering & I.T.' }],
+  knowsAbout: ['Salesforce', 'Agentforce', 'Generative AI', 'Machine Learning', 'Data Science', 'TensorFlow', 'Python'],
+};
+const arrow = 'M7 17 17 7M8 7h9v9';
+---
+<Base jsonLd={ld} preloadImage={{ src: '/illustrations/hemendra-portrait.webp', widths: [240, 360, 527], sizes: '(max-width: 939px) 32vw, 190px' }}>
+  <Subnav label="Sections of this page" items={[
+    { label: 'About', href: '#about' },
+    { label: 'How I work', href: '#how' },
+    { label: 'Path', href: '#path' },
+    { label: 'Projects', href: '#work' },
+    { label: 'Beyond work', href: '#ride' },
+    { label: 'Blog', href: '#writing' },
+  ]} />
+  <section class="hero" aria-labelledby="name">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="chip"><span class="pulse" aria-hidden="true"></span><span><b data-greet>Hello</b>, welcome in</span></span>
+          <span class="chip"><span>India · <time data-clock>--:--</time></span></span>
+        </div>
+        <script is:inline>!function(){var c=document.querySelector('[data-clock]');if(!c)return;var d=new Date(Date.now()+19800000),h=d.getUTCHours(),m=d.getUTCMinutes();c.textContent=(h%12||12)+':'+(m<10?'0':'')+m+' '+(h>=12?'pm':'am')}();</script>
+        <h1 class="hello" id="name">
+          <span class="sr-only">Hi, I'm Hemendra Singh Rajawat.</span>
+          <span class="ln" aria-hidden="true">Hi, I'm</span>
+          <span class="ln" aria-hidden="true"><em>Hemendra<svg class="scribble" viewBox="0 0 300 20" preserveAspectRatio="none"><path d="M4 12C50 2 90 18 140 9s100 4 156-3" /></svg></em>.</span>
+        </h1>
+        <p class="role">Senior Consultant, Technical Transformation</p>
+        <p class="lede" set:html={homeData.lede} />
+        <div class="actions">
+          <a class="btn solid" href="/projects/">See my projects <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={arrow} /></svg></a>
+          <a class="btn" href="/blog/">Read the blog</a>
+        </div>
+      </div>
+      <Desk />
+    </div>
+  </section>
+
+  <section class="stats-sec" aria-label="A few numbers">
+    <div class="wrap">
+      <ul class="stats">
+        {STATS.map((x, i) => (
+          <li class="stat rv" style={`--c:var(--${x.c});--d:${i * 70}ms`}><b>{x.n}</b><span>{x.label}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="about" aria-labelledby="about-h">
+    <div class="wrap about">
+      <div class="about-art rv">
+        <Picture src="/illustrations/hemendra-architect.webp" alt="Illustration of Hemendra at a desk with an iced coffee and laptop, with cloud architecture and neural network diagrams floating beside him" widths={[480, 750, 880]} sizes="(max-width: 899px) 92vw, 460px" loading="lazy" />
+      </div>
+      <div class="rv">
+        <span class="kicker">hello again</span>
+        <h2 class="sr-only" id="about-h">About me</h2>
+        <p class="about-text">My days go on <mark>Agentforce voice bots</mark>, call summarization and patient portals for financial-services and healthcare clients. My evenings go on <mark class="m2">data science</mark>, and on <mark class="m3">writing down</mark> what I learn.</p>
+        <div class="elsewhere">
+          <a href="/about/">More about me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker">technical, and good with people</span><h2 class="sec-title" id="how-h">How I <em>work</em></h2></div>
+        <a class="sec-more" href="/about/#principles">The long version</a>
+      </div>
+      <ul class="how">
+        {HOW_I_WORK.map((h, i) => (
+          <li class="rv" data-n={h.n} style={`--c:var(--${h.c});--d:${i * 80}ms`}>
+            <h3>{h.title}</h3>
+            <p>{h.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="path" aria-labelledby="path-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker">how I got here</span><h2 class="sec-title" id="path-h">The <em>path</em> so far</h2></div>
+        <a class="sec-more" href="/experience/">Full experience</a>
+      </div>
+      <Path />
+      <p class="next-note rv"><b>Recognized for it:</b> <span>9 Applause Awards for technical leadership and delivery, and the once-in-a-career Green Hoodie for mentorship. <a href="/experience/#awards">See the awards</a></span></p>
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="sec" id="work" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="sec-head with-art">
+          <div><span class="kicker">things I've built</span><h2 class="sec-title" id="work-h">Selected <em>work</em></h2></div>
+          <Picture class="craft-art" src="/illustrations/hemendra-craft.webp" alt="" widths={[240, 480]} sizes="208px" loading="lazy" desktopOnly="(max-width: 700px)" />
+          <a class="sec-more" href="/projects/">All projects</a>
+        </div>
+        <div class="cards three">
+          {projects.map((p, i) => (
+            <a class="card rv" style={`--c:var(--${p.data.accent ?? 'peach'});--d:${i * 80}ms`} href={`/projects/${p.id}/`}>
+              <div class="shot">{p.data.cover && <Picture src={p.data.cover.image} alt="" widths={[360, 600, 800]} sizes="(max-width: 760px) 82vw, 320px" loading="lazy" />}</div>
+              {(p.data.status || p.data.kind) && <div class="kind-row">{p.data.status && <span class="st">{p.data.status}</span>}{p.data.kind && <span>{p.data.kind}</span>}</div>}
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+              <div class="meta"><span>{p.data.stack.slice(0, 3).join(' · ')}</span></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec" id="ride" aria-labelledby="ride-h">
+    <div class="wrap ride">
+      <div class="ride-scene rv" role="img" aria-label="Illustration of Hemendra riding a hybrid bike on a country road at sunrise">
+        <svg class="scene-bg" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="352" cy="214" r="56" fill="#F9CDB8" /><circle cx="352" cy="214" r="38" fill="#F26B3F" opacity=".9" />
+          <path d="M0 262C70 224 130 236 200 258S350 280 500 236V400H0Z" fill="#CFE3C6" />
+          <path d="M0 300C90 270 170 292 260 312S420 316 500 290V400H0Z" fill="#B9D6AE" />
+          <path d="M0 338H500V400H0Z" fill="#6b6358" opacity=".85" />
+          <path d="M20 370H70M130 370H190M250 370H310M370 370H430" stroke="#FBF7F0" stroke-width="5" stroke-linecap="round" opacity=".8" />
+        </svg>
+        <Picture class="rider" src="/illustrations/hemendra-cyclist.webp" alt="" widths={[280, 420, 686]} sizes="(max-width: 899px) 46vw, 290px" loading="lazy" />
+        <p class="scene-note" aria-hidden="true">chasing new miles</p>
+      </div>
+      <div class="rv">
+        <span class="kicker">away from the keyboard</span>
+        <h2 class="sr-only" id="ride-h">Cycling and the way I like to work</h2>
+        <blockquote class="ethos"><p>{ETHOS}</p></blockquote>
+        <p class="ride-copy">I like pushing limits, whether that's architecting something scalable at work or finding a few more kilometres on the bike. Cycling is how I reset, and it's where most of my best ideas about the other stuff show up.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="writing" aria-labelledby="writing-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="kicker">things I've written down</span><h2 class="sec-title" id="writing-h">From the <em>blog</em></h2></div>
+        <a class="sec-more" href="/blog/">All posts</a>
+      </div>
+      <div class="posts">
+        {posts.map((p, i) => (
+          <a class="pcard rv" style={`--d:${i * 80}ms`} href={`/blog/${p.id}/`}>
+            <div class="cv">{p.data.cover && <Picture src={p.data.cover.image} alt="" widths={[420, 800]} sizes="(max-width: 760px) 92vw, 380px" loading="lazy" />}</div>
+            <div class="tx">
+              <h3>{p.data.title}</h3>
+              {p.data.description && <p>{p.data.description}</p>}
+              <div class="meta">{p.data.date && <span>{fmtShort(p.data.date)}</span>}<span>{readingMinutes(p.body)} min read</span>{tagsOf(p).slice(0, 1).map((t) => <span>#{t}</span>)}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // A greeting that changes language (reduced motion: stays put) and a live clock for India.
+  const el = document.querySelector<HTMLElement>('[data-greet]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = ['Hello', 'नमस्ते', 'Hi there', 'Namaste', 'Hey'];
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      i = (i + 1) % words.length;
+      el.textContent = words[i];
+    }, 2600);
+  }
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  if (clock) {
+    const fmtIst = () => {
+      const d = new Date(Date.now() + 19800000);
+      const h = d.getUTCHours(), m = d.getUTCMinutes();
+      return `${h % 12 || 12}:${m < 10 ? '0' : ''}${m} ${h >= 12 ? 'pm' : 'am'}`;
+    };
+    setInterval(() => { if (!document.hidden) clock.textContent = fmtIst(); }, 20000);
+  }
+</script>

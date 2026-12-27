@@ -19,3 +19,26 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Content exception
+
+The MIT License above applies to the source code only (Astro components,
+layouts, styles, scripts, and configuration).
+
+The following are NOT covered by the MIT License and are
+Copyright (c) 2022-2026 Hemendra Singh Rajawat, all rights reserved:
+
+- Personal and professional content: biography, resume and career data,
+  writing, and any text content (for example, files under `src/data/` and
+  `src/content/`)
+- Photographs and personal images
+- Resume/CV files
+
+Company, employer and university names and logos (for example, files under
+`public/logos/`) are trademarks of their respective owners and are not
+licensed by this repository.
+
+You may fork this repository and reuse the code for your own site, but you
+must replace all personal content and logos with your own.

@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/career.css';
+import Gantt from '../../components/Gantt.astro';
+import Timeline from '../../components/Timeline.astro';
+import Skills from '../../components/Skills.astro';
+import Subnav from '../../components/Subnav.astro';
+import Icon from '../../components/Icon.astro';
+import Logo from '../../components/Logo.astro';
+import Picture from '../../components/Picture.astro';
+import { SITE } from '../../lib/content';
+import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
+---
+<Base title="Career" description="Nine years on the Salesforce platform, from Apex and LWC to leading a 12–15 person team on Agentforce and GenAI, plus certifications, awards and education.">
+  <Subnav label="Sections of this page" items={[
+    { label: 'Career', href: '#career' },
+    { label: 'Leadership', href: '#leadership' },
+    { label: 'Roles', href: '#roles' },
+    { label: 'Skills', href: '#skills' },
+    { label: 'Certifications', href: '#credentials' },
+    { label: 'Awards', href: '#awards' },
+    { label: 'Education', href: '#education' },
+  ]} />
+  <header class="page-head field">
+    <div class="wrap">
+      <Picture class="head-art-img" src="/illustrations/hemendra-consultant.webp" alt="" widths={[320, 442]} sizes="280px" fetchpriority="high" desktopOnly />
+      <h1 class="display">Career</h1>
+      <p class="sub">From a summer internship to technical lead at Deloitte, backed by certified machine learning, deep learning and GenAI skills.</p>
+      <div class="actions"><a class="btn solid" href={SITE.resume} download="Hemendra Singh Rajawat - Resume.pdf"><Icon name="download" class="ic" />Download resume</a>{SITE.social.linkedin && <a class="btn" href={SITE.social.linkedin} rel="noopener"><Icon name="linkedin" class="ic" />LinkedIn</a>}</div>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <section id="career" aria-labelledby="career-h">
+      <h2 class="sr-only" id="career-h">Career overview</h2>
+      <Gantt />
+      <p class="g-key">Each bar spans the months in the role. Select a role for details.</p>
+    </section>
+
+    <section class="block" id="leadership" aria-labelledby="ld-h">
+      <h2 class="sub-title" id="ld-h">Technical lead, <em>and team lead</em></h2>
+      <ul class="lead-stats">
+        {LEADERSHIP.map((l, i) => <li class="lead-stat rv" style={`--c:var(--${l.c});--d:${i * 60}ms`}><b>{l.big}</b><span>{l.label}</span></li>)}
+      </ul>
+      <p class="lead-note">Since mid-2023 I have owned both the architecture and the people who deliver it, setting technical direction for Salesforce and GenAI programs and mentoring developers into owners. The roles below show how I got there, one level of responsibility at a time. <a href="/about/#principles">How I work</a></p>
+    </section>
+
+    <section class="block" id="roles" aria-labelledby="ex-h">
+      <h2 class="sub-title" id="ex-h">What I did <em>there</em></h2>
+      <Timeline />
+    </section>
+
+    <section class="block" id="skills" aria-labelledby="sk-h">
+      <h2 class="sub-title" id="sk-h">Tools of the <em>trade</em></h2>
+      <Skills />
+    </section>
+
+    <section class="block" id="credentials" aria-labelledby="cr-h">
+      <h2 class="sub-title" id="cr-h">Certifications</h2>
+      <ul class="cert-grid">
+        {CERTS.map((c, i) => (
+          <li class="cert rv" style={`--d:${(i % 4) * 60}ms`}>
+            {c.url
+              ? <a href={c.url} rel="noopener" class="cert-link"><b>{c.name}</b><Icon name="external" class="cert-ext" /></a>
+              : <b>{c.name}</b>
+            }
+            <span>{c.by}</span><small>{c.when}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" id="awards" aria-labelledby="aw-h">
+      <h2 class="sub-title" id="aw-h">Awards</h2>
+      <ul class="awards">
+        {AWARDS.map((a, i) => (
+          <li class="award rv" style={`--c:var(--${a.c});--d:${i * 70}ms`}>
+            {a.badge && <span class="abadge">{a.badge}</span>}
+            <h3>{a.name}</h3>
+            <p class="by">{a.by}</p>
+            <p>{a.note}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" id="education" aria-labelledby="ed-h">
+      <h2 class="sub-title" id="ed-h">Education</h2>
+      <ul class="edu">
+        {EDUCATION.filter((e) => !e.hidden).map((e, i) => (
+          <li class="rv" style={`--c:var(--${e.c});--d:${i * 80}ms`}>
+            <div class="edu-top">
+              <Logo src={e.logo} size="lg" />
+              <span class="edu-status">{e.status}</span>
+            </div>
+            <h3>{e.degree}</h3>
+            <p class="edu-field">{e.field}</p>
+            <p class="by"><a href={e.url} rel="noopener">{e.school}<Icon name="external" /></a></p>
+            <ul class="edu-meta">
+              <li><Icon name="pin" />{e.place}</li>
+              <li><b>{e.when}</b></li>
+            </ul>
+            <p class="edu-note">{e.note}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>

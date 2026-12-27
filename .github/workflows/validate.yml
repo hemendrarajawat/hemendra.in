@@ -1,0 +1,32 @@
+name: Validate
+
+# Runs when a pull request targets main. Builds the site exactly as the deploy
+# workflow does, but publishes nothing.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Own group, so a validation run can never cancel a production deploy
+# (deploy.yml uses the "pages" group).
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type-check (astro check)
+        run: npm run check
+      - name: Build
+        run: npm run build

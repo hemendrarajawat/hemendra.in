@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/career.css';
+import Subnav from '../components/Subnav.astro';
+import Icon from '../components/Icon.astro';
+import Picture from '../components/Picture.astro';
+import { SITE } from '../lib/content';
+import aboutData from '../data/about.json';
+
+const { subtitle, story, principles, after } = aboutData;
+---
+<Base title="About me" description="A Salesforce technical lead at Deloitte who leads a team of 12–15, stays hands-on with architecture, and builds ML projects and notes after hours.">
+  <Subnav label="Sections of this page" items={[
+    { label: 'Story', href: '#story' },
+    { label: 'How I work', href: '#principles' },
+    { label: 'After hours', href: '#after' },
+  ]} />
+  <header class="page-head field">
+    <div class="wrap">
+      <Picture class="head-art-img" src="/illustrations/hemendra-portrait-clear.webp" alt="" widths={[360, 527]} sizes="336px" fetchpriority="high" desktopOnly />
+      <p class="kicker">Hemendra Singh Rajawat</p>
+      <h1 class="display">About me</h1>
+      <p class="sub">{subtitle}</p>
+      <div class="actions"><a class="btn solid" href={`mailto:${SITE.email}`}><Icon name="mail" class="ic" />Say hi</a><a class="btn" href={SITE.resume} download="Hemendra Singh Rajawat - Resume.pdf"><Icon name="download" class="ic" />Resume</a></div>
+    </div>
+  </header>
+
+  <div class="wrap page-body">
+    <section id="story" aria-labelledby="story-h">
+      <h2 class="sub-title" id="story-h">The short <em>version</em></h2>
+      <div class="prose-lite">
+        {story.map((para) => <p set:html={para} />)}
+      </div>
+    </section>
+
+    <section class="block" id="principles" aria-labelledby="pr-h">
+      <h2 class="sub-title" id="pr-h">How I <em>work</em></h2>
+      <ul class="principles">
+        {principles.map((x) => (
+          <li class="rv"><h3>{x.t}</h3><p>{x.d}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" id="after" aria-labelledby="off-h">
+      <h2 class="sub-title" id="off-h">After <em>hours</em></h2>
+      <div class="after-wrap">
+        <ul class="after">
+          {after.map((a, i) => (
+            <li class="rv" style={`--c:var(--${a.c});--d:${i * 60}ms`}>
+              <h3>{a.t}</h3>
+              <p>{a.d}{a.href && <> <a href={a.href}>{a.link} →</a></>}</p>
+            </li>
+          ))}
+        </ul>
+        <Picture class="after-art" src="/illustrations/hemendra-cyclist-trail.webp" alt="" widths={[360, 654]} sizes="240px" loading="lazy" desktopOnly="(max-width: 899px)" />
+      </div>
+    </section>
+
+  </div>
+</Base>

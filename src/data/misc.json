@@ -1,0 +1,16 @@
+{
+  "search": {
+    "subtitle": "Full text across every note, project and role. Press / anywhere to open quick search.",
+    "placeholder": "Try overfitting or tensorflow"
+  },
+  "not_found": {
+    "heading": "This page doesn't exist, or it moved.",
+    "body": "Go to the <a href=\"/\">home page</a>, browse the <a href=\"/blog/\">writing</a>, or press / to search."
+  },
+  "tags": {
+    "subtitle": "Everything, grouped by topic."
+  },
+  "categories": {
+    "subtitle": "Browse notes by category."
+  }
+}

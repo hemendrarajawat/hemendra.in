@@ -1,0 +1,139 @@
+{
+  "leadership": [
+    {
+      "big": "12–15",
+      "label": "people on the team I lead at Deloitte since 2023",
+      "c": "sky"
+    },
+    {
+      "big": "2",
+      "label": "concurrent delivery tracks, Sales and Service, run in parallel",
+      "c": "butter"
+    },
+    {
+      "big": "9+",
+      "label": "years on the Salesforce platform, from Apex to Agentforce",
+      "c": "sage"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Salesforce & AI",
+      "c": "sky",
+      "items": [
+        "Agentforce (Voice & Chat)",
+        "Salesforce GenAI tools",
+        "Service Cloud",
+        "Sales Cloud",
+        "CRM Analytics",
+        "Experience Cloud",
+        "Omni-Channel"
+      ]
+    },
+    {
+      "group": "Engineering",
+      "c": "butter",
+      "items": [
+        "LWC",
+        "Apex",
+        "Integrations",
+        "Git & CI/CD"
+      ]
+    },
+    {
+      "group": "Data & ML",
+      "c": "blush",
+      "items": [
+        "Python",
+        "Machine Learning",
+        "Deep Learning"
+      ]
+    }
+  ],
+  "certs": [
+    {
+      "name": "Machine Learning - Foundation",
+      "by": "Deloitte",
+      "when": "Oct 2025 – Oct 2028",
+      "url": "https://www.credly.com/badges/0e0b04a3-7baa-4f4c-81a0-4b4804deb4ea/linked_in_profile"
+    },
+    {
+      "name": "Data Engineering - Foundation",
+      "by": "Deloitte",
+      "when": "Jul 2025 – Jul 2028",
+      "url": "https://www.credly.com/badges/f1afa733-9b1d-4b76-91f3-5b45469fde6b/linked_in_profile"
+    },
+    {
+      "name": "Machine Learning Specialization",
+      "by": "Stanford University / Coursera",
+      "when": "Dec 2022",
+      "url": "https://www.coursera.org/account/accomplishments/specialization/certificate/UKGXNRA3NE2K"
+    },
+    {
+      "name": "Python",
+      "by": "HackerRank",
+      "when": "Oct 2022",
+      "url": "https://www.hackerrank.com/certificates/cb4378bb5a5e"
+    },
+    {
+      "name": "TensorFlow Developer Certificate",
+      "by": "Google",
+      "when": "Aug 2022 – Aug 2025",
+      "url": "https://www.credential.net/54d2851f-01ad-40e4-a486-4508cfe0f0a7"
+    },
+    {
+      "name": "Deep Learning Specialization",
+      "by": "DeepLearning.AI",
+      "when": "Jun 2022",
+      "url": "https://www.coursera.org/account/accomplishments/specialization/certificate/EH6Y2M8MVVZ2"
+    },
+    {
+      "name": "Salesforce Certified JavaScript Developer I",
+      "by": "Salesforce",
+      "when": "Mar 2021"
+    },
+    {
+      "name": "Deep Learning",
+      "by": "One Fourth Labs / IIT Madras",
+      "when": "Oct 2020",
+      "url": "https://padhai.onefourthlabs.in/certificates/eholvmw2kb"
+    }
+  ],
+  "awards": [
+    {
+      "name": "Applause Awards",
+      "badge": "9 total",
+      "by": "Deloitte",
+      "note": "For technical leadership, complex solution delivery and AI innovation, including foundational Einstein GPT proofs of concept built with little documentation to go on.",
+      "c": "butter"
+    },
+    {
+      "name": "Cloud9 Collaborator",
+      "badge": "Green Hoodie",
+      "by": "Deloitte",
+      "note": "Peer-recognized for teamwork, mentorship and cross-functional leadership. A once-in-a-lifetime award at Deloitte.",
+      "c": "sage"
+    },
+    {
+      "name": "Star Award of the Month",
+      "by": "Grazitti Interactive",
+      "note": "For outstanding technical performance and consistently resolving complex development challenges.",
+      "c": "sky"
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Technology",
+      "field": "Electrical Engineering",
+      "school": "Arya College of Engineering & I.T., Jaipur (RTU)",
+      "logo": "/logos/education/1/logo.webp",
+      "url": "https://www.aryacollege.in/",
+      "place": "Jaipur, Rajasthan",
+      "when": "2013 – 2017",
+      "status": "Graduated",
+      "c": "butter",
+      "note": "An engineering degree under Rajasthan Technical University. A summer internship at UltraTech Cement in 2016, then straight into Salesforce development at Grazitti Interactive in 2017.",
+      "hidden": false
+    }
+  ]
+}

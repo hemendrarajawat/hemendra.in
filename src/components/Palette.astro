@@ -1,0 +1,22 @@
+---
+import { SITE, SOCIALS } from '../lib/content';
+const actions = [
+  { label: 'Home', href: '/', hint: 'Go' },
+  { label: 'About me', href: '/about/', hint: 'Go' },
+  { label: 'Career', href: '/experience/', hint: 'Go' },
+  { label: 'Projects', href: '/projects/', hint: 'Go' },
+  { label: 'Blog', href: '/blog/', hint: 'Go' },
+  { label: 'Subscribe via RSS', href: '/rss.xml', hint: 'Feed' },
+  { label: 'Tags', href: '/tags/', hint: 'Go' },
+  { label: 'Download resume (PDF)', href: SITE.resume, hint: 'File' },
+  ...SOCIALS.map((s) => ({ label: s.label, href: s.href, hint: 'Link' })),
+];
+---
+<dialog class="palette" id="palette" aria-label="Search and navigate" data-actions={JSON.stringify(actions)}>
+  <div class="search-box" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="palette-input" type="search" placeholder="Search notes, projects, roles…" autocomplete="off" spellcheck="false" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" />
+  </div>
+  <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+  <div class="hint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></div>
+</dialog>

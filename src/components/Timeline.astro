@@ -1,0 +1,30 @@
+---
+import { getRoles, durationLabel } from '../lib/content';
+import Logo from './Logo.astro';
+const roles = await getRoles();
+---
+<ol class="tl" aria-label="Roles and accomplishments, newest first">
+  {roles.map((r, i) => (
+    <li class="tl-item rv" style={`--d:${i * 70}ms`}>
+      <p class="tl-when">
+        {r.current ? 'Now' : r.data.start.slice(0, 4)}{!r.current && r.data.end && r.data.end.slice(0, 4) !== r.data.start.slice(0, 4) ? ` – ${r.data.end.slice(0, 4)}` : r.current ? ` · since ${r.data.start.slice(0, 4)}` : ''}
+        <small>{durationLabel(r.months)}</small>
+      </p>
+      <div>
+        <div class="tl-head">
+          <Logo src={r.data.logo} />
+          <div>
+            <h3><a href={`/experience/${r.id}/`}>{r.data.title}</a></h3>
+            <p class="org">{r.data.company}{r.data.place && <span> · {r.data.place}</span>}</p>
+          </div>
+        </div>
+        {r.data.summary && <p class="sum">{r.data.summary}</p>}
+        {r.data.highlights.length > 0 && (
+          <ul class="points">
+            {r.data.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

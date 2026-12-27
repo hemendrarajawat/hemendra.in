@@ -1,0 +1,31 @@
+---
+// Second-level navigation without a second bar at the top of the page.
+//  mode "spy":    a floating "Jump to" control. A dot rail at the edge of wide screens, a small pill on narrow ones.
+//  mode "filter": topic chips that sit inside the page, above a list, and scroll away with it.
+import Icon from './Icon.astro';
+interface Item { label: string; href?: string; key?: string; count?: number; active?: boolean }
+interface Props { items: Item[]; label: string; mode?: 'spy' | 'filter' | 'links' }
+const { items, label, mode = 'spy' } = Astro.props;
+---
+{mode === 'spy' ? (
+  <div class="jump" data-jump>
+    <button class="jump-btn" type="button" aria-expanded="false" aria-controls="jump-list">
+      <Icon name="list" /><span data-jump-cur>Jump to</span><Icon name="up" class="chev" />
+    </button>
+    <nav id="jump-list" aria-label={label}>
+      <ul>{items.map((i) => <li><a href={i.href}><span>{i.label}</span></a></li>)}</ul>
+    </nav>
+  </div>
+) : mode === 'links' ? (
+  <nav class="chips" aria-label={label}>
+    {items.map((i) => (
+      <a href={i.href} aria-current={i.active ? 'page' : undefined}>{i.label}{i.count !== undefined && <small>{i.count}</small>}</a>
+    ))}
+  </nav>
+) : (
+  <div class="chips" data-chips role="group" aria-label={label}>
+    {items.map((i, n) => (
+      <button type="button" data-filter={i.key ?? ''} aria-pressed={n === 0 ? 'true' : 'false'}>{i.label}{i.count !== undefined && <small>{i.count}</small>}</button>
+    ))}
+  </div>
+)}
