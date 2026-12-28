@@ -92,12 +92,16 @@ const { kind, class: cls, style } = Astro.props;
         <path d="M93 80c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" /><path d="M31 104c2.4 3.2 3.2 4.8 3.2 6.4a3.2 3.2 0 0 1-6.4 0c0-1.6.8-3.2 3.2-6.4z" /><path d="M89 112c2 2.6 2.8 4 2.8 5.2a2.8 2.8 0 0 1-5.6 0c0-1.2.8-2.6 2.8-5.2z" />
       </g>
     </svg>
-    <svg class="art-ov chill-a" viewBox="0 0 130 150" focusable="false">
-      <path d="M14 30l8 4M14 38h9M16 46l7-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9" />
-    </svg>
-    <svg class="art-ov chill-b" viewBox="0 0 130 150" focusable="false">
-      <path d="M110 22l-8 4M111 30h-9M109 38l-7-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9" />
-    </svg>
+    <span class="art-ov chill-a">
+      <svg viewBox="0 0 130 150" focusable="false">
+        <path d="M14 30l8 4M14 38h9M16 46l7-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9" />
+      </svg>
+    </span>
+    <span class="art-ov chill-b">
+      <svg viewBox="0 0 130 150" focusable="false">
+        <path d="M110 22l-8 4M111 30h-9M109 38l-7-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9" />
+      </svg>
+    </span>
   </span>
 )}
 {kind === 'pencil' && (
@@ -142,12 +146,14 @@ const { kind, class: cls, style } = Astro.props;
       <circle cx="60" cy="60" r="47" fill="none" stroke="#1D1A16" stroke-width="1" stroke-dasharray="2 4" opacity=".5" />
       <path d="M60 71c-9-6-14-11-14-17a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 6-5 11-14 17z" fill="#1D1A16" />
     </svg>
-    <svg class="art-ov ring" viewBox="0 0 120 120" focusable="false">
-      <defs><path id="stamp-c" d="M60 60m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" /></defs>
-      <text id="stamp-seg" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5" fill="#1D1A16"><textPath href="#stamp-c" textLength="74" lengthAdjust="spacing">SAY HI ✺</textPath></text>
-      <use href="#stamp-seg" transform="rotate(120 60 60)" />
-      <use href="#stamp-seg" transform="rotate(240 60 60)" />
-    </svg>
+    <span class="art-ov ring">
+      <svg viewBox="0 0 120 120" focusable="false">
+        <defs><path id="stamp-c" d="M60 60m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" /></defs>
+        <text id="stamp-seg" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="11.5" fill="#1D1A16"><textPath href="#stamp-c" textLength="74" lengthAdjust="spacing">SAY HI ✺</textPath></text>
+        <use href="#stamp-seg" transform="rotate(120 60 60)" />
+        <use href="#stamp-seg" transform="rotate(240 60 60)" />
+      </svg>
+    </span>
   </span>
 )}
 {kind === 'spark' && (

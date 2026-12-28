@@ -43,7 +43,7 @@ The dataset consists of 1,032 images: 718 images for training, 208 images for va
 
 ## Python Logic for Model Creation
 
-The full code is accessible on GitHub through this [link](https://github.com/hemendrarajawat/pizza-vs-icecream/blob/main/train_script.ipynb). But we will go over the important points in this article.
+The full code is accessible in the [training notebook on GitHub](https://github.com/hemendrarajawat/pizza-vs-icecream/blob/main/train_script.ipynb). But we will go over the important points in this article.
 
 ### Import Library
 

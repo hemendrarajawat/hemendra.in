@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../styles/career.css';
+import '../../styles/jump.css';
 import Gantt from '../../components/Gantt.astro';
 import Timeline from '../../components/Timeline.astro';
 import Skills from '../../components/Skills.astro';
@@ -39,7 +40,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
     <section class="block" id="leadership" aria-labelledby="ld-h">
       <h2 class="sub-title" id="ld-h">Technical lead, <em>and team lead</em></h2>
       <ul class="lead-stats">
-        {LEADERSHIP.map((l, i) => <li class="lead-stat rv" style={`--c:var(--${l.c});--d:${i * 60}ms`}><b>{l.big}</b><span>{l.label}</span></li>)}
+        {LEADERSHIP.map((l, i) => <li class="lead-stat rv" style={`--c:var(--${l.c});--gc:var(--glass-${l.c});--d:${i * 60}ms`}><b>{l.big}</b><span>{l.label}</span></li>)}
       </ul>
       <p class="lead-note">Since mid-2023 I have owned both the architecture and the people who deliver it, setting technical direction for Salesforce and GenAI programs and mentoring developers into owners. The roles below show how I got there, one level of responsibility at a time. <a href="/about/#principles">How I work</a></p>
     </section>
@@ -73,7 +74,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
       <h2 class="sub-title" id="aw-h">Awards</h2>
       <ul class="awards">
         {AWARDS.map((a, i) => (
-          <li class="award rv" style={`--c:var(--${a.c});--d:${i * 70}ms`}>
+          <li class="award rv" style={`--c:var(--${a.c});--gc:var(--glass-${a.c});--d:${i * 70}ms`}>
             {a.badge && <span class="abadge">{a.badge}</span>}
             <h3>{a.name}</h3>
             <p class="by">{a.by}</p>
@@ -87,7 +88,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
       <h2 class="sub-title" id="ed-h">Education</h2>
       <ul class="edu">
         {EDUCATION.filter((e) => !e.hidden).map((e, i) => (
-          <li class="rv" style={`--c:var(--${e.c});--d:${i * 80}ms`}>
+          <li class="rv" style={`--c:var(--${e.c});--gc:var(--glass-${e.c});--d:${i * 80}ms`}>
             <div class="edu-top">
               <Logo src={e.logo} size="lg" />
               <span class="edu-status">{e.status}</span>

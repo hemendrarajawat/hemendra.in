@@ -1,0 +1,168 @@
+/* ═══════════════════════════════════════════════════════════════
+   hemendra.in — subpage headers, decorative head art & back pill
+   ═══════════════════════════════════════════════════════════════ */
+
+.page-head {
+    padding: clamp(1.8rem, 4vw, 3.2rem) 0 clamp(1.1rem, 2.2vw, 1.7rem);
+    position: relative
+}
+
+.page-head.field {
+    background: none
+}
+
+.page-head h1 {
+    font-size: clamp(2.1rem, 1.45rem + 2.4vw, 3.35rem);
+    margin: 0;
+    letter-spacing: -.035em;
+    line-height: 1.06
+}
+
+.page-head .sub {
+    margin-top: clamp(.85rem, 2vw, 1.25rem);
+    max-width: 60rem;
+    font-size: clamp(1rem, .95rem + .3vw, 1.15rem);
+    line-height: 1.58;
+    color: var(--ink-2)
+}
+
+@media (min-width:820px) {
+    .page-head .wrap:has(.head-art, .head-art-img) .sub {
+        max-width: min(60rem, calc(100% - 24rem))
+    }
+}
+
+.page-head .actions {
+    margin-top: 1.6rem
+}
+
+.head-art,
+.head-art-img {
+    display: none
+}
+
+@media (min-width:820px) {
+    .page-head .wrap {
+        position: relative
+    }
+
+    .page-head .wrap:has(.head-art-img) {
+        min-height: 16.5rem
+    }
+
+    .page-head .wrap:has(.head-art) {
+        min-height: 8.5rem
+    }
+
+    .page-head .wrap:has(.head-art):has(.actions) {
+        min-height: 14rem
+    }
+
+    .head-art {
+        display: block;
+        position: absolute;
+        right: var(--gutter);
+        top: -.2rem;
+        width: min(22rem, 30vw);
+        aspect-ratio: 1.25;
+        pointer-events: none
+    }
+
+    .ha {
+        display: block;
+        position: absolute;
+        left: calc(var(--x) * 1%);
+        top: calc(var(--y) * 1%);
+        width: calc(var(--w) * 1%);
+        height: auto;
+        transform: rotate(var(--r, 0deg));
+        filter: drop-shadow(0 12px 14px rgba(70, 45, 20, .22))
+    }
+
+    .ha svg {
+        width: 100%;
+        height: auto;
+        overflow: visible
+    }
+
+    .ha.sp {
+        color: var(--coral);
+        filter: none
+    }
+
+    .head-art-img {
+        display: block;
+        position: absolute;
+        right: var(--gutter);
+        top: 0;
+        width: auto;
+        max-width: min(21rem, 28vw);
+        height: auto;
+        max-height: 16.5rem;
+        rotate: 3deg;
+        pointer-events: none;
+        filter: drop-shadow(0 14px 14px rgba(70, 45, 20, .18))
+    }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+    @media (min-width:820px) {
+        .ha {
+            animation: bob 6s ease-in-out infinite;
+            will-change: transform
+        }
+
+        .ha:nth-child(2) {
+            animation-delay: -2s
+        }
+
+        .ha:nth-child(3) {
+            animation-delay: -4s
+        }
+
+        @keyframes bob {
+            50% {
+                transform: translateY(-8px) rotate(calc(var(--r, 0deg) + 2.5deg))
+            }
+        }
+    }
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: clamp(1.1rem, 2.6vw, 1.8rem);
+    font-weight: 650;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: .38rem 1.05rem .38rem .85rem;
+    box-shadow: var(--glass-rim), var(--glass-shadow-sm);
+    border-radius: 999px;
+    transition: background .15s, color .15s, transform .15s, border-color .15s
+}
+
+.back::before {
+    content: '←';
+    margin-right: .5rem;
+    transition: transform .15s
+}
+
+.back:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 55%), rgba(29, 26, 22, .86);
+    color: var(--bg);
+    border-color: rgba(255, 255, 255, .36)
+}
+
+:root[data-theme=dark] .back:hover {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(242, 107, 63, .14)), rgba(48, 38, 34, .72);
+    border-color: rgba(255, 182, 150, .52);
+    color: var(--ink)
+}
+
+.back:hover::before {
+    transform: translateX(-3px)
+}
+
+.page-body {
+    padding-top: clamp(1rem, 2.2vw, 1.6rem)
+}

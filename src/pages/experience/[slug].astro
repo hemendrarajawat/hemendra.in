@@ -33,8 +33,8 @@ const { role, newer, older } = Astro.props;
       </section>
     )}
     <nav class="pager" aria-label="Adjacent roles">
-      {older ? <a href={`/experience/${older.id}/`}><small>Before</small>{older.data.title}, {older.data.company}</a> : <span></span>}
-      {newer && <a href={`/experience/${newer.id}/`}><small>After</small>{newer.data.title}, {newer.data.company}</a>}
+      {older && <a href={`/experience/${older.id}/`} rel="prev"><small>Before</small>{older.data.title}, {older.data.company}</a>}
+      {newer && <a href={`/experience/${newer.id}/`} rel="next"><small>After</small>{newer.data.title}, {newer.data.company}</a>}
     </nav>
   </div>
 </Base>

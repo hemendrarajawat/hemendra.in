@@ -4,7 +4,7 @@ const ext = 'M7 17 17 7M8 7h9v9';
 ---
 <ul class="gh-grid">
   {GITHUB_PROJECTS.map((p, i) => (
-    <li class="gh rv" style={`--c:var(--${p.c});--d:${i * 60}ms`}>
+    <li class="gh rv" style={`--c:var(--${p.c});--gc:var(--glass-${p.c});--d:${i * 60}ms`}>
       <div class="top">
         <span class="atag">{p.tag}</span>
       </div>

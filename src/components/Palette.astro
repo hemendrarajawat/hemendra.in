@@ -1,13 +1,14 @@
 ---
 import { SITE, SOCIALS } from '../lib/content';
 const actions = [
+  { label: 'Tags', href: '/tags/', hint: 'Go' },
+  { label: 'Categories', href: '/categories/', hint: 'Go' },
   { label: 'Home', href: '/', hint: 'Go' },
   { label: 'About me', href: '/about/', hint: 'Go' },
   { label: 'Career', href: '/experience/', hint: 'Go' },
   { label: 'Projects', href: '/projects/', hint: 'Go' },
   { label: 'Blog', href: '/blog/', hint: 'Go' },
   { label: 'Subscribe via RSS', href: '/rss.xml', hint: 'Feed' },
-  { label: 'Tags', href: '/tags/', hint: 'Go' },
   { label: 'Download resume (PDF)', href: SITE.resume, hint: 'File' },
   ...SOCIALS.map((s) => ({ label: s.label, href: s.href, hint: 'Link' })),
 ];
