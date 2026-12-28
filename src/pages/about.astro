@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/career.css';
+import '../styles/jump.css';
 import Subnav from '../components/Subnav.astro';
 import Icon from '../components/Icon.astro';
 import Picture from '../components/Picture.astro';
@@ -47,7 +48,7 @@ const { subtitle, story, principles, after } = aboutData;
       <div class="after-wrap">
         <ul class="after">
           {after.map((a, i) => (
-            <li class="rv" style={`--c:var(--${a.c});--d:${i * 60}ms`}>
+            <li class="rv" style={`--c:var(--${a.c});--gc:var(--glass-${a.c});--d:${i * 60}ms`}>
               <h3>{a.t}</h3>
               <p>{a.d}{a.href && <> <a href={a.href}>{a.link} →</a></>}</p>
             </li>

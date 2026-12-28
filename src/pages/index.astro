@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import '../styles/home.css';
-import '../styles/listings.css';
+import '../styles/cards.css';
+import '../styles/jump.css';
 import Desk from '../components/Desk.astro';
 import Path from '../components/Path.astro';
 import Picture from '../components/Picture.astro';
@@ -26,7 +27,7 @@ const ld = {
 };
 const arrow = 'M7 17 17 7M8 7h9v9';
 ---
-<Base jsonLd={ld} preloadImage={{ src: '/illustrations/hemendra-portrait.webp', widths: [240, 360, 527], sizes: '(max-width: 939px) 32vw, 190px' }}>
+<Base jsonLd={ld} preloadImage={{ src: '/illustrations/hemendra-portrait.webp', widths: [240, 380, 527], sizes: '(max-width: 939px) 32vw, 190px' }}>
   <Subnav label="Sections of this page" items={[
     { label: 'About', href: '#about' },
     { label: 'How I work', href: '#how' },
@@ -62,8 +63,8 @@ const arrow = 'M7 17 17 7M8 7h9v9';
   <section class="stats-sec" aria-label="A few numbers">
     <div class="wrap">
       <ul class="stats">
-        {STATS.map((x, i) => (
-          <li class="stat rv" style={`--c:var(--${x.c});--d:${i * 70}ms`}><b>{x.n}</b><span>{x.label}</span></li>
+        {STATS.map((x) => (
+          <li class="stat" style={`--c:var(--${x.c});--gc:var(--glass-${x.c})`}><b>{x.n}</b><span>{x.label}</span></li>
         ))}
       </ul>
     </div>
@@ -93,7 +94,7 @@ const arrow = 'M7 17 17 7M8 7h9v9';
       </div>
       <ul class="how">
         {HOW_I_WORK.map((h, i) => (
-          <li class="rv" data-n={h.n} style={`--c:var(--${h.c});--d:${i * 80}ms`}>
+          <li class="rv" data-n={h.n} style={`--c:var(--${h.c});--gc:var(--glass-${h.c});--d:${i * 80}ms`}>
             <h3>{h.title}</h3>
             <p>{h.text}</p>
           </li>
@@ -121,9 +122,9 @@ const arrow = 'M7 17 17 7M8 7h9v9';
           <Picture class="craft-art" src="/illustrations/hemendra-craft.webp" alt="" widths={[240, 480]} sizes="208px" loading="lazy" desktopOnly="(max-width: 700px)" />
           <a class="sec-more" href="/projects/">All projects</a>
         </div>
-        <div class="cards three">
+        <div class={projects.length >= 3 ? 'cards three' : projects.length === 2 ? 'cards two' : 'cards'}>
           {projects.map((p, i) => (
-            <a class="card rv" style={`--c:var(--${p.data.accent ?? 'peach'});--d:${i * 80}ms`} href={`/projects/${p.id}/`}>
+            <a class="card rv" style={`--c:var(--${p.data.accent ?? 'peach'});--gc:var(--glass-${p.data.accent ?? 'peach'});--d:${i * 80}ms`} href={`/projects/${p.id}/`}>
               <div class="shot">{p.data.cover && <Picture src={p.data.cover.image} alt="" widths={[360, 600, 800]} sizes="(max-width: 760px) 82vw, 320px" loading="lazy" />}</div>
               {(p.data.status || p.data.kind) && <div class="kind-row">{p.data.status && <span class="st">{p.data.status}</span>}{p.data.kind && <span>{p.data.kind}</span>}</div>}
               <h3>{p.data.title}</h3>

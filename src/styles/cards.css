@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════════════
+   hemendra.in — card grids (writing cards & project cards)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Writing cards */
+.posts {
+    display: grid;
+    gap: 1.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr))
+}
+
+.pcard {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    border-radius: var(--r);
+    overflow: hidden;
+    transition: transform .25s cubic-bezier(.3, 1.5, .5, 1)
+}
+
+.pcard:hover {
+    transform: translateY(-6px) rotate(-.6deg);
+    background: var(--glass-sheen), var(--glass-bg-strong)
+}
+
+.pcard[data-tone=b] h3 {
+    color: var(--blue)
+}
+
+.pcard .cv {
+    aspect-ratio: 16/10;
+    overflow: hidden;
+    background: var(--tint);
+    position: relative
+}
+
+.pcard .cv img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s
+}
+
+.pcard:hover .cv img {
+    transform: scale(1.05)
+}
+
+.pcard .tx {
+    padding: 1.2rem 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    flex: 1
+}
+
+.pcard h3 {
+    font-family: var(--display);
+    font-weight: var(--dw);
+    font-size: clamp(1.15rem, 1.05rem + .4vw, 1.34rem);
+    line-height: 1.22;
+    letter-spacing: -.02em
+}
+
+.pcard p {
+    font-size: .95rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden
+}
+
+.pcard .meta {
+    margin-top: auto;
+    padding-top: .4rem
+}
+
+/* Project cards */
+.proj-lede {
+    max-width: none;
+    color: var(--ink-2);
+    margin: -.6rem 0 1.4rem
+}
+
+.cards {
+    display: grid;
+    gap: 1.8rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr))
+}
+
+.cards.two,
+.cards.three {
+    gap: 1.4rem
+}
+
+@media (min-width:760px) {
+    .cards.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media (min-width:980px) {
+    .cards.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    border-radius: var(--r);
+    overflow: hidden;
+    transition: transform .25s cubic-bezier(.3, 1.5, .5, 1)
+}
+
+.card:hover {
+    transform: translateY(-6px) rotate(-.6deg);
+    background: var(--glass-sheen), var(--glass-bg-strong)
+}
+
+.card[data-tone=b] h3 {
+    color: var(--blue)
+}
+
+.card .shot {
+    aspect-ratio: 16/10;
+    background: linear-gradient(150deg, rgba(255, 255, 255, .44), transparent 58%), var(--gc, var(--glass-peach));
+    border-bottom: 1px solid var(--glass-border);
+    display: grid;
+    place-items: center;
+    padding: 1.4rem
+}
+
+:root[data-theme=dark] .card .shot {
+    background: linear-gradient(150deg, rgba(255, 255, 255, .14), transparent 58%), var(--gc, var(--glass-peach));
+    border-bottom-color: color-mix(in oklab, var(--c, var(--peach)) 32%, rgba(255, 255, 255, .16))
+}
+
+.card .shot img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: .8rem;
+    box-shadow: 0 14px 26px -14px rgba(70, 30, 10, .5);
+    background: #fff
+}
+
+.card .kind-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    margin: 1.1rem 1.4rem 0
+}
+
+.card .kind-row span {
+    font-size: .78rem;
+    font-weight: 750;
+    padding: .16rem .65rem;
+    border-radius: 999px;
+    background: var(--glass-sheen), var(--glass-bg-soft);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-rim);
+    color: var(--ink-2)
+}
+
+.card .kind-row .st {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 55%), rgba(29, 26, 22, .86);
+    border-color: rgba(255, 255, 255, .32);
+    color: var(--bg)
+}
+
+:root[data-theme=dark] .card .kind-row .st {
+    background: var(--coral);
+    border-color: rgba(255, 255, 255, .38);
+    color: var(--fx-ink)
+}
+
+.card h3 {
+    font-family: var(--display);
+    font-weight: var(--dw);
+    font-size: clamp(1.18rem, 1.08rem + .45vw, 1.38rem);
+    line-height: 1.2;
+    letter-spacing: -.018em;
+    margin: .7rem 1.4rem .5rem
+}
+
+.card .shot+h3 {
+    margin-top: 1.2rem
+}
+
+.card p {
+    color: var(--ink-2);
+    font-size: .95rem;
+    line-height: 1.55;
+    margin-inline: 1.4rem
+}
+
+.card .meta {
+    margin: .9rem 1.4rem 1.4rem
+}

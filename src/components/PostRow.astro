@@ -10,7 +10,7 @@ const cover = post.data.cover?.image;
   <a class={`row ${thumb && cover ? 'has-thumb' : ''}`} href={href}>
     <span class="when">{post.data.date ? fmtShort(post.data.date) : 'Draft'}</span>
     <div>
-      <h3>{post.data.title}{post.data.draft && <span class="tagpill">Draft</span>}</h3>
+      <h3>{post.data.title}{post.data.draft && <>{' '}<span class="tagpill">Draft</span></>}</h3>
       {post.data.description && <p>{post.data.description}</p>}
       <div class="meta"><span>{readingMinutes(post.body)} min read</span>{tagsOf(post).slice(0, 3).map((t) => <span>#{t}</span>)}</div>
     </div>

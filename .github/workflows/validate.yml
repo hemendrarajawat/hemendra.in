@@ -26,6 +26,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: .astro/img-cache
+          key: img-cache-${{ hashFiles('public/**', 'src/lib/images.mjs') }}
       - name: Type-check (astro check)
         run: npm run check
       - name: Build

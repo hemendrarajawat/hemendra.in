@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
@@ -7,11 +8,11 @@ const PUBLIC_DIR = path.resolve('public');
 const CACHE_DIR = path.resolve('.astro/img-cache');
 const RASTER_RE = /\.(png|jpe?g|webp)$/i;
 
-const globalState = /** @type {{ __hemendraImgMeta?: Map<string, any>; __hemendraImgInflight?: Map<string, Promise<void>> }} */ (
+const globalState = /** @type {{ __hemendraImgMeta?: Map<string, any>; __hemendraImgQueue?: Map<string, { absPath: string; width: number; format: 'avif' | 'webp'; outName: string }> }} */ (
   globalThis
 );
 const metaCache = (globalState.__hemendraImgMeta ??= new Map());
-const inflight = (globalState.__hemendraImgInflight ??= new Map());
+const queuedJobs = (globalState.__hemendraImgQueue ??= new Map());
 
 function resolvePublicFile(src) {
   if (!src || !src.startsWith('/') || src.startsWith('//')) return null;
@@ -24,7 +25,7 @@ function resolvePublicFile(src) {
 }
 
 async function getMeta(absPath) {
-  const stat = fs.statSync(absPath);
+  const stat = await fs.promises.stat(absPath);
   const key = `${absPath}:${stat.size}:${stat.mtimeMs}`;
   let promise = metaCache.get(key);
   if (!promise) {
@@ -41,33 +42,25 @@ async function getMeta(absPath) {
   return promise;
 }
 
-function ensureCachedVariant(absPath, width, format, outName) {
-  const cachePath = path.join(CACHE_DIR, outName);
-  if (fs.existsSync(cachePath)) return Promise.resolve();
-  let p = inflight.get(outName);
-  if (!p) {
-    p = (async () => {
-      fs.mkdirSync(CACHE_DIR, { recursive: true });
-      if (fs.existsSync(cachePath)) return;
-      const pipeline = sharp(absPath).resize({ width, withoutEnlargement: true });
+async function generateWidthPair({ absPath, width, variants }) {
+  const resized = sharp(absPath).resize({ width, withoutEnlargement: true });
+  await Promise.all(
+    variants.map(async ({ format, outName }) => {
+      const cachePath = path.join(CACHE_DIR, outName);
       const buf =
         format === 'avif'
-          ? await pipeline.avif({ quality: 55, effort: 6 }).toBuffer()
-          : await pipeline.webp({ quality: 78, effort: 5 }).toBuffer();
+          ? await resized.clone().avif({ quality: 52, effort: 6 }).toBuffer()
+          : await resized.clone().webp({ quality: 78, effort: 4 }).toBuffer();
       const tmpPath = `${cachePath}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
-      fs.writeFileSync(tmpPath, buf);
-      fs.renameSync(tmpPath, cachePath);
-    })().finally(() => {
-      inflight.delete(outName);
-    });
-    inflight.set(outName, p);
-  }
-  return p;
+      await fs.promises.writeFile(tmpPath, buf);
+      await fs.promises.rename(tmpPath, cachePath);
+    }),
+  );
 }
 
 /**
  * Resolves intrinsic dimensions for a public image and (when `optimize` is true)
- * generates cached responsive AVIF/WebP variants ready to copy into `dist/_opt/`.
+ * queues responsive AVIF/WebP variants for batch parallel generation in `flushImageJobs`.
  */
 export async function preparePicture(src, { widths = [480, 800, 1280], optimize = false } = {}) {
   const resolved = resolvePublicFile(src);
@@ -97,27 +90,28 @@ export async function preparePicture(src, { widths = [480, 800, 1280], optimize 
     .replace(/[^a-z0-9_-]+/gi, '-')
     .replace(/^-|-$/g, '')
     .toLowerCase();
-  const hash = crypto.createHash('sha1').update(`${clean}|${meta.size}|${meta.mtimeMs}`).digest('hex').slice(0, 10);
+  const hash = crypto.createHash('sha1').update(`${clean}|${meta.size}|${meta.mtimeMs}|q52e6`).digest('hex').slice(0, 10);
 
   const avifEntries = [];
   const webpEntries = [];
-  const tasks = [];
 
   for (const w of targetWidths) {
     const avifName = `${base}-${hash}-${w}.avif`;
     avifEntries.push(`/_opt/${avifName} ${w}w`);
-    tasks.push(ensureCachedVariant(absPath, w, 'avif', avifName));
+    if (!queuedJobs.has(avifName)) {
+      queuedJobs.set(avifName, { absPath, width: w, format: 'avif', outName: avifName });
+    }
 
     if (isWebp && w === meta.width) {
       webpEntries.push(`${clean} ${w}w`);
     } else {
       const webpName = `${base}-${hash}-${w}.webp`;
       webpEntries.push(`/_opt/${webpName} ${w}w`);
-      tasks.push(ensureCachedVariant(absPath, w, 'webp', webpName));
+      if (!queuedJobs.has(webpName)) {
+        queuedJobs.set(webpName, { absPath, width: w, format: 'webp', outName: webpName });
+      }
     }
   }
-
-  await Promise.all(tasks);
 
   return {
     src,
@@ -131,86 +125,131 @@ export async function preparePicture(src, { widths = [480, 800, 1280], optimize 
 const PROSE_WIDTHS = [480, 800, 1280];
 const PROSE_SIZES = '(max-width: 840px) 92vw, 800px';
 
+async function runPool(items, concurrency, fn) {
+  let idx = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (idx < items.length) {
+      const item = items[idx++];
+      await fn(item);
+    }
+  });
+  await Promise.all(workers);
+}
+
 /**
- * Upgrades any standalone local raster <img> in built HTML (e.g. from Markdown)
- * into a <picture> with responsive AVIF/WebP sources, then copies every referenced
- * `/_opt/*` variant from `.astro/img-cache/` into `<distDir>/_opt/`.
+ * Upgrades any standalone local raster <img> in built HTML (e.g. from Markdown),
+ * generates any missing `/_opt/*` variants concurrently in one deduplicated pool,
+ * and copies every referenced `/_opt/*` variant into `<distDir>/_opt/`.
  */
 export async function flushImageJobs(distDir) {
   const htmlFiles = [];
-  const collectHtml = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, entry.name);
-      if (entry.isDirectory()) collectHtml(p);
-      else if (entry.name.endsWith('.html')) htmlFiles.push(p);
-    }
+  const collectHtml = async (dir) => {
+    const entries = await fs.promises.readdir(dir, { withFileTypes: true });
+    await Promise.all(
+      entries.map((entry) => {
+        const p = path.join(dir, entry.name);
+        if (entry.isDirectory()) return collectHtml(p);
+        if (entry.name.endsWith('.html')) htmlFiles.push(p);
+      }),
+    );
   };
-  collectHtml(distDir);
+  await collectHtml(distDir);
 
-  const refs = new Set();
   const imgTagRe = /(<picture\b[^>]*>[\s\S]*?<\/picture>)|(<img\b[^>]*\bsrc="(\/[^"]+\.(?:png|jpe?g|webp))"[^>]*>)/gi;
+  const prosePicCache = new Map();
+  const refs = new Set();
 
-  for (const file of htmlFiles) {
-    const html = fs.readFileSync(file, 'utf8');
-    let nextHtml = html;
+  await Promise.all(
+    htmlFiles.map(async (file) => {
+      const html = await fs.promises.readFile(file, 'utf8');
+      let nextHtml = html;
 
-    if (html.includes('<img')) {
-      let changed = false;
-      const matches = [...html.matchAll(imgTagRe)];
-      const upgrades = new Map();
+      if (html.includes('<img')) {
+        let changed = false;
+        const matches = [...html.matchAll(imgTagRe)];
+        const srcs = [];
+        for (const m of matches) {
+          if (m[2] && m[3] && !prosePicCache.has(m[3])) {
+            prosePicCache.set(m[3], preparePicture(m[3], { widths: PROSE_WIDTHS, optimize: true }));
+          }
+          if (m[2] && m[3]) srcs.push(m[3]);
+        }
 
-      for (const m of matches) {
-        if (m[2] && m[3] && !upgrades.has(m[3])) {
-          upgrades.set(m[3], preparePicture(m[3], { widths: PROSE_WIDTHS, optimize: true }));
+        if (srcs.length) {
+          const resolved = new Map(
+            await Promise.all([...new Set(srcs)].map(async (src) => [src, await prosePicCache.get(src)])),
+          );
+          nextHtml = html.replace(imgTagRe, (_full, existingPicture, imgTag, src) => {
+            if (existingPicture) return existingPicture;
+            const pic = resolved.get(src);
+            if (!pic || (!pic.avifSrcset && !pic.webpSrcset)) return imgTag;
+            changed = true;
+            const sources = [];
+            if (pic.avifSrcset) {
+              sources.push(`<source type="image/avif" srcset="${pic.avifSrcset}" sizes="${PROSE_SIZES}">`);
+            }
+            if (pic.webpSrcset) {
+              sources.push(`<source type="image/webp" srcset="${pic.webpSrcset}" sizes="${PROSE_SIZES}">`);
+            }
+            return `<picture style="display:contents">${sources.join('')}${imgTag}</picture>`;
+          });
+        }
+
+        if (changed) await fs.promises.writeFile(file, nextHtml);
+      }
+
+      if (nextHtml.includes('/_opt/')) {
+        for (const m of nextHtml.matchAll(/\/_opt\/([a-z0-9._-]+)/gi)) {
+          refs.add(m[1]);
         }
       }
+    }),
+  );
 
-      if (upgrades.size) {
-        const resolved = new Map(
-          await Promise.all([...upgrades.entries()].map(async ([src, p]) => [src, await p])),
-        );
-        nextHtml = html.replace(imgTagRe, (_full, existingPicture, imgTag, src) => {
-          if (existingPicture) return existingPicture;
-          const pic = resolved.get(src);
-          if (!pic || (!pic.avifSrcset && !pic.webpSrcset)) return imgTag;
-          changed = true;
-          const sources = [];
-          if (pic.avifSrcset) {
-            sources.push(`<source type="image/avif" srcset="${pic.avifSrcset}" sizes="${PROSE_SIZES}">`);
-          }
-          if (pic.webpSrcset) {
-            sources.push(`<source type="image/webp" srcset="${pic.webpSrcset}" sizes="${PROSE_SIZES}">`);
-          }
-          return `<picture style="display:contents">${sources.join('')}${imgTag}</picture>`;
-        });
-      }
+  if (!refs.size) return { copied: 0, missing: 0 };
 
-      if (changed) fs.writeFileSync(file, nextHtml);
-    }
+  await fs.promises.mkdir(CACHE_DIR, { recursive: true });
+  const cachedSet = new Set(await fs.promises.readdir(CACHE_DIR));
 
-    if (nextHtml.includes('/_opt/')) {
-      for (const m of nextHtml.matchAll(/\/_opt\/([a-z0-9._-]+)/gi)) {
-        refs.add(m[1]);
-      }
+  const toEncode = [];
+  for (const name of refs) {
+    if (!cachedSet.has(name)) {
+      const job = queuedJobs.get(name);
+      if (job) toEncode.push(job);
     }
   }
 
-  if (!refs.size) return { copied: 0, missing: 0 };
+  if (toEncode.length) {
+    const byPair = new Map();
+    for (const job of toEncode) {
+      const key = `${job.absPath}::${job.width}`;
+      let pair = byPair.get(key);
+      if (!pair) {
+        pair = { absPath: job.absPath, width: job.width, variants: [] };
+        byPair.set(key, pair);
+      }
+      pair.variants.push(job);
+    }
+    const concurrency = Math.max(2, Math.min(8, os.cpus().length));
+    await runPool([...byPair.values()], concurrency, generateWidthPair);
+  }
+
   const outDir = path.join(distDir, '_opt');
-  fs.mkdirSync(outDir, { recursive: true });
+  await fs.promises.mkdir(outDir, { recursive: true });
 
   let copied = 0;
   let missing = 0;
   await Promise.all(
     [...refs].map(async (name) => {
       const cachePath = path.join(CACHE_DIR, name);
-      if (fs.existsSync(cachePath)) {
+      try {
         await fs.promises.copyFile(cachePath, path.join(outDir, name));
         copied++;
-      } else {
+      } catch {
         missing++;
       }
     }),
   );
+  queuedJobs.clear();
   return { copied, missing };
 }

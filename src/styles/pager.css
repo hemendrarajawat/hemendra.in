@@ -1,0 +1,53 @@
+/* ═══════════════════════════════════════════════════════════════
+   hemendra.in — prev/next pager (articles & role pages)
+   ═══════════════════════════════════════════════════════════════ */
+
+.pager {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 3rem;
+    max-width: none !important
+}
+
+@media (min-width:640px) {
+    .pager {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .pager a[rel="next"] {
+        grid-column: 2;
+        text-align: right
+    }
+}
+
+.pager a {
+    padding: 1rem 1.25rem 1.15rem;
+    text-decoration: none;
+    border-radius: var(--r);
+    font-family: var(--display);
+    font-weight: var(--dw);
+    font-size: 1.05rem;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    transition: transform .25s cubic-bezier(.3, 1.5, .5, 1)
+}
+
+.pager a:hover {
+    transform: translateY(-4px);
+    background: var(--glass-sheen), var(--glass-bg-strong)
+}
+
+.pager small {
+    display: block;
+    font-family: var(--font);
+    font-size: .85rem;
+    font-weight: 650;
+    color: var(--muted);
+    margin-bottom: .35rem;
+    letter-spacing: 0
+}
+
+.pager a:last-child:not(:first-child) {
+    text-align: right
+}

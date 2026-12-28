@@ -9,11 +9,35 @@ const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document)
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+/* ── Live status announcer for copy / UI feedback ── */
+let liveRegion: HTMLElement | null = null;
+const announce = (msg: string) => {
+  if (!liveRegion) {
+    liveRegion = document.createElement('div');
+    liveRegion.className = 'sr-only';
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(liveRegion);
+  }
+  liveRegion.textContent = '';
+  requestAnimationFrame(() => { if (liveRegion) liveRegion.textContent = msg; });
+};
+
 /* ── Theme ── */
 const root = document.documentElement;
-$('#theme-toggle')?.addEventListener('click', () => {
+const themeBtn = $('#theme-toggle');
+const syncThemeLabel = () => {
+  if (!themeBtn) return;
+  const dark = root.dataset.theme === 'dark';
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+};
+syncThemeLabel();
+themeBtn?.addEventListener('click', () => {
   const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.classList.add('theme-switching');
   root.dataset.theme = next;
+  syncThemeLabel();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   try { localStorage.setItem('pref-theme', next); } catch { /* storage blocked: theme still applies for this visit */ }
 });
 
@@ -127,15 +151,21 @@ const page = $('[data-search-page]');
 if (page) {
   const input = $<HTMLInputElement>('input', page)!;
   const out = $('#search-results')!;
+  const status = $('#search-status');
   const run = async () => {
     const q = input.value.trim();
     history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
-    if (!q) { out.innerHTML = ''; return; }
+    if (!q) {
+      out.innerHTML = '';
+      if (status) status.textContent = '';
+      return;
+    }
     const ts = tokens(q);
     const hits = await search(q);
     if (input.value.trim() !== q) return;
     if (!hits.length) {
       out.innerHTML = `<li class="empty-note">Nothing found for “${esc(q)}”. Browse the <a href="/tags/">tags</a> instead.</li>`;
+      if (status) status.textContent = `No results found for ${q}.`;
       return;
     }
     const chunks = await Promise.all(
@@ -145,6 +175,7 @@ if (page) {
     out.innerHTML = hits
       .map(({ doc }, idx) => `<li><a href="${doc.url}"><h3><span class="kind">${esc(doc.kind)}</span>${mark(doc.title, ts)}</h3><p>${mark(snippet(doc, chunks[idx][String(doc.id)] ?? '', ts), ts)}</p></a></li>`)
       .join('');
+    if (status) status.textContent = `${hits.length} result${hits.length === 1 ? '' : 's'} for ${q}.`;
   };
   input.addEventListener('input', run);
   const q0 = new URLSearchParams(location.search).get('q');
@@ -165,12 +196,14 @@ if (dlg) {
   let items: Item[] = [];
   let sel = 0;
 
-  const render = () => {
+  const render = (scrollSel = false) => {
     list.innerHTML = items.length
-      ? items.map((it, i) => `<li role="option" id="opt-${i}" aria-selected="${i === sel}"><a ${it.href ? `href="${it.href}"` : 'href="#"'} data-i="${i}" tabindex="-1">${it.label}<small>${it.hint}</small></a></li>`).join('')
+      ? items.map((it, i) => `<li role="option" id="opt-${i}" aria-selected="${i === sel}"><a ${it.href ? `href="${it.href}"` : 'href="#"'} data-i="${i}" tabindex="-1">${it.label} <small>${it.hint}</small></a></li>`).join('')
       : '<li class="empty" role="presentation">No matches</li>';
-    input.setAttribute('aria-activedescendant', items.length ? `opt-${sel}` : '');
-    $(`#opt-${sel}`, list)?.scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-expanded', String(items.length > 0));
+    if (items.length) input.setAttribute('aria-activedescendant', `opt-${sel}`);
+    else input.removeAttribute('aria-activedescendant');
+    if (scrollSel) $(`#opt-${sel}`, list)?.scrollIntoView({ block: 'nearest' });
   };
   const update = async () => {
     const q = input.value.trim();
@@ -186,14 +219,16 @@ if (dlg) {
       ];
     }
     sel = 0;
-    render();
+    render(false);
   };
   const open = () => {
     if (!dlg.open) dlg.showModal();
     input.value = '';
-    update();
+    items = actions;
+    sel = 0;
+    render(false);
     input.focus();
-    loadIndex();
+    setTimeout(loadIndex, 250);
   };
   const go = (it?: Item) => {
     if (!it) return;
@@ -213,8 +248,8 @@ if (dlg) {
   });
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); render(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); render(true); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(true); }
     else if (e.key === 'Enter') { e.preventDefault(); go(items[sel]); }
     else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
   });
@@ -230,11 +265,22 @@ if (dlg) {
 /* ── Mobile menu ── */
 const bar = $('[data-bar]');
 const menuBtn = $<HTMLButtonElement>('[data-menu]');
-menuBtn?.addEventListener('click', () => {
-  const open = bar!.classList.toggle('open');
+const setMenuOpen = (open: boolean) => {
+  if (!bar || !menuBtn) return;
+  bar.classList.toggle('open', open);
   menuBtn.setAttribute('aria-expanded', String(open));
+};
+menuBtn?.addEventListener('click', () => setMenuOpen(!bar?.classList.contains('open')));
+$$('#site-nav a').forEach((a) => a.addEventListener('click', () => setMenuOpen(false)));
+document.addEventListener('click', (e) => {
+  if (bar?.classList.contains('open') && !bar.contains(e.target as Node)) setMenuOpen(false);
 });
-$$('#site-nav a').forEach((a) => a.addEventListener('click', () => { bar?.classList.remove('open'); menuBtn?.setAttribute('aria-expanded', 'false'); }));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && bar?.classList.contains('open')) {
+    setMenuOpen(false);
+    menuBtn?.focus();
+  }
+});
 
 /* ── Jump-to: highlight the section in view; filter chips for lists ── */
 const jump = $('[data-jump]');
@@ -267,7 +313,7 @@ if (jump) {
   addEventListener('scroll', () => {
     if (!tick) tick = requestAnimationFrame(() => { tick = 0; sync(); });
   }, { passive: true });
-  if (scrollY > 0 || location.hash) requestAnimationFrame(sync);
+  requestAnimationFrame(() => { if (scrollY > 0 || location.hash) sync(); });
 }
 const chips = $('[data-chips]');
 if (chips) {
@@ -294,7 +340,7 @@ $$<HTMLButtonElement>('[data-copy]').forEach((b) => {
   const span = $('span', b);
   const before = span?.textContent ?? '';
   b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy ?? ''); if (span) span.textContent = 'Copied'; } catch { if (span) span.textContent = 'Copy failed'; }
+    try { await navigator.clipboard.writeText(b.dataset.copy ?? ''); if (span) span.textContent = 'Copied'; announce('Feed link copied to clipboard'); } catch { if (span) span.textContent = 'Copy failed'; announce('Copy failed'); }
     setTimeout(() => { if (span) span.textContent = before; }, 1800);
   });
 });
@@ -352,9 +398,17 @@ if (prose) {
     const pre = $('pre', btn.closest('.code-wrap')!);
     if (!pre) return;
     btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(pre.innerText); btn.textContent = 'Copied'; } catch { btn.textContent = 'Copy failed'; }
+      try { await navigator.clipboard.writeText(pre.innerText); btn.textContent = 'Copied'; announce('Code copied to clipboard'); } catch { btn.textContent = 'Copy failed'; announce('Copy failed'); }
       setTimeout(() => (btn.textContent = 'Copy'), 1800);
     });
+  });
+  // Make overflowing display-math equations keyboard-scrollable
+  $$<HTMLElement>('.katex-display', prose).forEach((el) => {
+    if (el.scrollWidth > el.clientWidth) {
+      el.tabIndex = 0;
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', 'Math formula, scrolls sideways if it does not fit');
+    }
   });
   // Progress bar
   const bar = $('.progress');
@@ -368,7 +422,7 @@ if (prose) {
     addEventListener('scroll', () => {
       if (!ptick) ptick = requestAnimationFrame(() => { ptick = 0; upd(); });
     }, { passive: true });
-    upd();
+    requestAnimationFrame(upd);
   }
   // TOC scrollspy
   const links = $$<HTMLAnchorElement>('.toc a');

@@ -44,7 +44,7 @@ const preloadPic = preloadImage
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbf7f0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151210" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -71,10 +71,10 @@ const preloadPic = preloadImage
     <meta name="twitter:image" content={img} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
-      !function(){var t=null;try{t=localStorage.getItem('pref-theme')}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='dark'||q==='light')t=q;if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';var d=document.documentElement;d.dataset.theme=t;d.classList.add('js')}();
+      !function(){var t=null;try{t=localStorage.getItem('pref-theme')}catch(e){}var q=new URLSearchParams(location.search).get('theme');if(q==='dark'||q==='light')t=q;if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';var d=document.documentElement,r=Math.random,s=d.style,f=r()<.5,a=4+r()*28,b=66+r()*30;d.dataset.theme=t;d.classList.add('js');s.setProperty('--g1x',(f?b:a).toFixed(0)+'%');s.setProperty('--g2x',(f?a:b).toFixed(0)+'%');s.setProperty('--g1y',(-8+r()*20).toFixed(0)+'%');s.setProperty('--g2y',(-4+r()*24).toFixed(0)+'%')}();
     </script>
     <script is:inline define:vars={{ gaId: SITE.gaId }}>
-      !function(){var d=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack;if(d==='1'||d==='yes')return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId,{client_storage:'none'});var loaded=false;function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.fetchPriority='low';s.src='https://www.googletagmanager.com/gtag/js?id='+gaId;document.head.appendChild(s)}function schedule(){if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:2000});else setTimeout(load,1200)}if(document.readyState==='complete')schedule();else addEventListener('load',schedule,{once:true})}();
+      !function(){var d=navigator.doNotTrack||window.doNotTrack||navigator.msDoNotTrack;if(d==='1'||d==='yes')return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId,{client_storage:'none'});var loaded=false,tid=0;function load(){if(loaded)return;loaded=true;if(tid)clearTimeout(tid);['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){removeEventListener(ev,load,opts)});document.removeEventListener('visibilitychange',onVis);var s=document.createElement('script');s.async=true;s.fetchPriority='low';s.src='https://www.googletagmanager.com/gtag/js?id='+gaId;document.head.appendChild(s)}function onVis(){if(document.visibilityState==='hidden')load()}var opts={once:true,passive:true};['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){addEventListener(ev,load,opts)});document.addEventListener('visibilitychange',onVis);function schedule(){tid=setTimeout(function(){if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:2000});else load()},3500)}if(document.readyState==='complete')schedule();else addEventListener('load',schedule,{once:true})}();
     </script>
     <script type="speculationrules" is:inline>
       {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/home/*"}},{"not":{"href_matches":"/code_notebooks/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"moderate"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/home/*"}},{"not":{"href_matches":"/code_notebooks/*"}},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"selector_matches":"[download]"}}]},"eagerness":"conservative"}]}
@@ -83,11 +83,11 @@ const preloadPic = preloadImage
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
-    <main id="main"><slot /></main>
+    <main id="main" tabindex="-1"><slot /></main>
     <Footer />
     <Palette />
     <script is:inline>
-      !function(){var r=Math.random,s=document.documentElement.style,f=r()<.5,a=4+r()*28,b=66+r()*30;s.setProperty('--g1x',(f?b:a).toFixed(0)+'%');s.setProperty('--g2x',(f?a:b).toFixed(0)+'%');s.setProperty('--g1y',(-8+r()*20).toFixed(0)+'%');s.setProperty('--g2y',(-4+r()*24).toFixed(0)+'%');[['.kicker',.3],['.sec-title em,.sub-title em',.3],['.card,.pcard,.how li',.25],['.points li',.2],['.prose li',.18],['.sec-more',.3],['.tl .org',.25],['.tag',.2],['.stat',.25]].forEach(function(p){document.querySelectorAll(p[0]).forEach(function(e){if(r()<p[1])e.setAttribute('data-tone','b')})});var rv=document.querySelectorAll('.rv');if(rv.length){if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){es[i].target.classList.add('in');io.unobserve(es[i].target)}}},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')})}}();
+      !function(){var r=Math.random,els=document.querySelectorAll('.kicker,.sec-title em,.sub-title em,.card,.pcard,.how li,.points li,.prose li,.sec-more,.tl .org,.tag,.stat');for(var i=0;i<els.length;i++){var e=els[i],c=e.classList,p=e.tagName==='EM'||c.contains('kicker')||c.contains('sec-more')?0.3:c.contains('card')||c.contains('pcard')||c.contains('stat')||c.contains('org')||e.parentElement&&e.parentElement.classList.contains('how')?0.25:e.parentElement&&e.parentElement.closest('.prose')?0.18:0.2;if(r()<p)e.setAttribute('data-tone','b')}var rv=document.getElementsByClassName('rv');if(rv.length){if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){es[i].target.classList.add('in');io.unobserve(es[i].target)}}},{rootMargin:'0px 0px -8% 0px'});for(var j=0;j<rv.length;j++)io.observe(rv[j])}else for(var j=0;j<rv.length;j++)rv[j].classList.add('in')}}();
     </script>
     <script>
       import '../scripts/site.ts';

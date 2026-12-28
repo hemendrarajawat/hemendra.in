@@ -106,21 +106,23 @@ export default function rehypeCodeBlock() {
 
         if (lang === 'text') {
           return el('div', { className: ['code-wrap', 'code-plain'], 'data-lang': 'text' }, [
-            el('button', { className: ['copy', 'copy-float'], type: 'button' }, [text('Copy')]),
+            el('button', { className: ['copy', 'copy-float'], type: 'button', 'aria-label': 'Copy code' }, [text('Copy')]),
             child,
           ]);
         }
 
+        const label = labelFor(lang);
+        const copyLabel = title ? `Copy ${label} code (${String(title)})` : `Copy ${label} code`;
         const headChildren = [
           el('span', { className: ['code-lang'] }, [
             el('span', { className: ['code-dot'], 'aria-hidden': 'true' }),
-            text(labelFor(lang)),
+            text(label),
           ]),
         ];
         if (title) {
           headChildren.push(el('span', { className: ['code-title'] }, [text(String(title))]));
         }
-        headChildren.push(el('button', { className: ['copy'], type: 'button' }, [text('Copy')]));
+        headChildren.push(el('button', { className: ['copy'], type: 'button', 'aria-label': copyLabel }, [text('Copy')]));
 
         return el('div', { className: ['code-wrap'], 'data-lang': lang }, [
           el('div', { className: ['code-head'] }, headChildren),

@@ -12,10 +12,11 @@ import miscData from '../../data/misc.json';
   <div class="wrap page-body" data-search-page>
     <label class="search-box">
       <span class="sr-only">Search the site</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-5-5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-5-5"/></svg>
       <input type="search" placeholder={miscData.search.placeholder} autocomplete="off" spellcheck="false" />
     </label>
     <h2 class="sr-only">Search results</h2>
-    <ul class="results" id="search-results" aria-live="polite"></ul>
+    <p class="sr-only" id="search-status" aria-live="polite"></p>
+    <ul class="results" id="search-results"></ul>
   </div>
 </Base>

@@ -2,12 +2,15 @@
    hemendra.in — article & prose styles (articles, privacy, code, toc)
    ═══════════════════════════════════════════════════════════════ */
 
+@import './page-head.css';
+@import './pager.css';
+
 .article-head {
     padding: clamp(1.6rem, 4vw, 3rem) 0 clamp(1.4rem, 3vw, 2.2rem)
 }
 
 .article-head.field {
-    background: radial-gradient(40rem 20rem at 0% 0%, var(--tint-warm), transparent 70%), radial-gradient(36rem 18rem at 100% 0%, var(--tint-sky), transparent 70%)
+    background: none
 }
 
 .head-row {
@@ -49,8 +52,11 @@
     display: flex;
     align-items: baseline;
     gap: .45rem;
-    background: var(--card);
-    border: 1px solid var(--rule);
+    background: var(--glass-sheen), var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     border-radius: 999px;
     padding: .35rem .9rem
 }
@@ -133,9 +139,8 @@
 /* Collapsible table of contents */
 .toc {
     margin-bottom: clamp(1.5rem, 3vw, 2rem);
-    background: var(--card);
-    border: 1px solid var(--rule);
     border-radius: var(--r);
+    background: var(--glass-sheen), var(--glass-read);
     font-size: .9rem
 }
 
@@ -170,6 +175,10 @@
     rotate: 45deg
 }
 
+.toc[open] summary {
+    border-radius: var(--r) var(--r) 0 0
+}
+
 .toc summary small {
     font-weight: 600;
     color: var(--muted);
@@ -177,7 +186,7 @@
 }
 
 .toc summary:hover {
-    background: var(--tint)
+    background: var(--glass-bg-strong)
 }
 
 .toc ol {
@@ -249,7 +258,7 @@
 }
 
 .toc a:hover {
-    background: var(--tint);
+    background: var(--glass-bg-strong);
     color: var(--ink)
 }
 
@@ -298,7 +307,8 @@
     font-size: clamp(1.18rem, 1.08rem + .45vw, 1.4rem);
     line-height: 1.26;
     letter-spacing: -.015em;
-    margin-top: 1.6em
+    margin-top: 1.6em;
+    position: relative
 }
 
 .prose h4 {
@@ -306,7 +316,8 @@
     font-size: clamp(1.04rem, 1rem + .2vw, 1.14rem);
     font-weight: 700;
     line-height: 1.35;
-    margin-top: 1.4em
+    margin-top: 1.4em;
+    position: relative
 }
 
 .prose h5 {
@@ -383,15 +394,17 @@
 
 .prose blockquote {
     margin-inline: 0;
-    padding: .9rem 1.4rem;
-    background: var(--card);
+    padding: 1rem 1.45rem 1rem 1.65rem;
+    background: var(--glass-sheen), var(--glass-read);
     color: var(--ink-2);
-    border-left: 5px solid var(--butter);
-    border-radius: .4rem 1.2rem 1.2rem .4rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r);
     font-family: var(--font);
     font-size: 1em;
     line-height: 1.72;
-    box-shadow: var(--shadow)
+    box-shadow: inset 5px 0 0 var(--butter), var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur)
 }
 
 .prose blockquote p+p {
@@ -434,12 +447,13 @@
 
 .prose .table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--rule);
-    border-radius: 1rem;
-    background: var(--card);
-    max-width: 100%;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 180px
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r);
+    background: var(--glass-sheen), var(--glass-read);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    max-width: 100%
 }
 
 .table-wrap:focus-visible {
@@ -472,13 +486,15 @@
 .prose th {
     font-weight: 750;
     font-size: .9em;
-    background: var(--tint)
+    background: var(--glass-bg-strong);
+    border-bottom-color: var(--glass-border)
 }
 
 .prose :not(pre)>code {
     font-family: var(--mono);
     font-size: .84em;
-    background: var(--tint);
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
     padding: .12em .42em;
     border-radius: .4em;
     overflow-wrap: anywhere
@@ -519,12 +535,9 @@
     --lang-tint: var(--tint);
     position: relative;
     margin-block: 1.6em;
-    border: 1px solid var(--rule);
+    background: var(--glass-sheen), var(--glass-read);
     border-radius: 1.1rem;
-    background: var(--card);
-    overflow: hidden;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 180px
+    overflow: hidden
 }
 
 .code-wrap[data-lang="python"]     { --lang: #4a7fb5; --lang-tint: var(--sky) }
@@ -570,12 +583,12 @@
     align-items: center;
     gap: .65rem;
     padding: .58rem .75rem .58rem 1.3rem;
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--lang-tint) 26%, var(--card))
+    border-bottom: 1px solid var(--glass-border);
+    background: color-mix(in oklab, var(--lang-tint) 28%, var(--glass-bg-soft))
 }
 
 :root[data-theme=dark] .code-head {
-    background: color-mix(in srgb, var(--lang-tint) 10%, var(--card))
+    background: color-mix(in oklab, var(--lang) 22%, var(--glass-bg-soft))
 }
 
 .code-lang {
@@ -601,8 +614,8 @@
     color: var(--muted);
     padding: .22rem .55rem;
     border-radius: .45rem;
-    background: color-mix(in srgb, var(--card) 75%, transparent);
-    border: 1px solid color-mix(in srgb, var(--rule) 85%, transparent)
+    background: var(--glass-bg-soft);
+    border: 1px solid var(--glass-border)
 }
 
 .prose pre,
@@ -636,11 +649,22 @@ pre.astro-code {
     font-size: inherit
 }
 
+.prose pre:focus-visible,
+.prose .out pre.out-pre:focus-visible {
+    outline-offset: -3px;
+    border-radius: 0 0 1.1rem 1.1rem
+}
+
+.code-plain pre:focus-visible {
+    border-radius: 1.1rem
+}
+
 .copy {
     margin-left: auto;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--glass-border);
     border-radius: 999px;
-    background: var(--card);
+    background: var(--glass-bg-strong);
+    box-shadow: var(--glass-rim);
     color: var(--ink-2);
     font: 700 .74rem/1 var(--font);
     padding: .32rem .75rem;
@@ -652,6 +676,12 @@ pre.astro-code {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--bg)
+}
+
+:root[data-theme=dark] .copy:hover {
+    background: var(--coral);
+    border-color: rgba(255, 255, 255, .42);
+    color: var(--fx-ink)
 }
 
 .copy-float {
@@ -675,18 +705,20 @@ pre.astro-code {
 
 /* Output of a code cell */
 .out {
-    --out: #7fae72;
+    --out: #68b874;
     margin-block: 1.6em;
-    border: 1px solid var(--rule);
-    border-left: 4px solid var(--out);
-    border-radius: .45rem 1.1rem 1.1rem .45rem;
-    background: color-mix(in srgb, var(--sage) 24%, var(--card));
+    border: 1px solid var(--glass-border);
+    border-radius: 1.1rem;
+    background: var(--glass-sheen), color-mix(in oklab, var(--glass-sage) 32%, var(--glass-read));
+    box-shadow: inset 4px 0 0 var(--out), var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     overflow: hidden
 }
 
 :root[data-theme=dark] .out {
-    --out: #6f9a63;
-    background: color-mix(in srgb, var(--sage) 7%, var(--card))
+    --out: #52c484;
+    background: var(--glass-sheen), color-mix(in oklab, var(--glass-sage) 42%, var(--glass-read))
 }
 
 .out-label {
@@ -735,8 +767,7 @@ pre.astro-code+.out {
     border-top: 0;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    border-left-width: 4px;
-    box-shadow: inset 0 1px 0 var(--rule)
+    box-shadow: inset 4px 0 0 var(--out), inset 0 1px 0 var(--rule), var(--glass-shadow)
 }
 
 .code-wrap+.out .out-label,
@@ -752,8 +783,12 @@ pre.astro-code+.out .out-label {
     gap: .8rem 1.5rem;
     margin-top: 2.4rem;
     padding: 1rem 1.3rem;
-    border-radius: 1.2rem;
-    background: var(--tint)
+    border-radius: var(--r);
+    background: var(--glass-sheen), var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur)
 }
 
 .end-cta p {
@@ -768,10 +803,7 @@ pre.astro-code+.out .out-label {
     align-items: center;
     margin-top: 2.4rem;
     padding: 1.4rem 1.5rem;
-    border: 1px solid var(--rule);
-    border-radius: 1.4rem;
-    background: var(--card);
-    box-shadow: var(--shadow)
+    border-radius: var(--r)
 }
 
 @media (min-width:760px) {

@@ -6,7 +6,7 @@ import { SKILLS } from '../lib/profile';
     <div class="skill-group">
       <h3>{g.group}</h3>
       <ul class="pills">
-        {g.items.map((s) => <li class="pill" style={`--c:var(--${g.c})`}>{s}</li>)}
+        {g.items.map((s) => <li class="pill" style={`--c:var(--${g.c});--gc:var(--glass-${g.c})`}>{s}</li>)}
       </ul>
     </div>
   ))}

@@ -1,0 +1,216 @@
+/* ═══════════════════════════════════════════════════════════════
+   hemendra.in — floating "jump to" section navigator
+   ═══════════════════════════════════════════════════════════════ */
+
+.jump {
+    display: contents
+}
+
+.jump-btn {
+    position: fixed;
+    z-index: 50;
+    right: max(.9rem, env(safe-area-inset-right));
+    bottom: max(.9rem, env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    height: 2.9rem;
+    padding: 0 1rem 0 .9rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    background: var(--glass-sheen), var(--glass-bg-strong);
+    color: var(--ink);
+    font: 700 .92rem/1 var(--font);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur-float);
+    backdrop-filter: var(--glass-blur-float);
+    max-width: min(18rem, calc(100vw - 1.8rem))
+}
+
+.jump-btn svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none
+}
+
+.jump-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.jump-btn .chev {
+    transition: transform .2s
+}
+
+.jump-btn[aria-expanded=true] .chev {
+    transform: rotate(180deg)
+}
+
+.jump nav {
+    display: none;
+    position: fixed;
+    z-index: 51;
+    right: max(.9rem, env(safe-area-inset-right));
+    bottom: calc(max(.9rem, env(safe-area-inset-bottom)) + 3.5rem);
+    min-width: 13.5rem;
+    max-height: min(24rem, 60svh);
+    overflow: auto;
+    padding: .5rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 1.25rem;
+    background: var(--glass-sheen), rgba(255, 252, 248, .90);
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur-float);
+    backdrop-filter: var(--glass-blur-float)
+}
+
+:root[data-theme=dark] .jump nav {
+    background: var(--glass-sheen), rgba(20, 18, 22, .90);
+    box-shadow: var(--glass-rim), 0 24px 50px -14px rgba(0, 0, 0, .82)
+}
+
+.jump.open nav {
+    display: block
+}
+
+.jump ul {
+    display: grid;
+    gap: .1rem
+}
+
+.jump nav a {
+    display: block;
+    padding: .6rem .9rem;
+    border-radius: .7rem;
+    font-weight: 650;
+    font-size: .97rem;
+    text-decoration: none;
+    color: var(--ink-2)
+}
+
+.jump nav a:hover {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+    color: var(--ink)
+}
+
+:root[data-theme=dark] .jump nav a:hover {
+    background: rgba(255, 255, 255, .11)
+}
+
+.jump nav a[aria-current=true] {
+    background: var(--ink);
+    color: var(--bg)
+}
+
+:root[data-theme=dark] .jump nav a[aria-current=true] {
+    background: var(--coral);
+    color: var(--fx-ink)
+}
+
+@media (min-width:1100px) {
+    .jump {
+        display: block;
+        position: fixed;
+        z-index: 50;
+        right: .9rem;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-50%)
+    }
+
+    .jump-btn {
+        display: none
+    }
+
+    .jump nav,
+    :root[data-theme=dark] .jump nav {
+        display: block;
+        position: static;
+        min-width: 0;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none
+    }
+
+    .jump ul {
+        gap: .15rem
+    }
+
+    .jump nav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.7rem;
+        height: 1.7rem;
+        padding: 0;
+        background: none !important;
+        border-radius: 50%
+    }
+
+    .jump nav a::after {
+        content: '';
+        width: .6rem;
+        height: .6rem;
+        border-radius: 50%;
+        background: var(--muted);
+        opacity: .85;
+        box-shadow: 0 0 0 2px var(--bg);
+        transition: transform .15s, background .15s
+    }
+
+    .jump nav a:hover::after,
+    .jump nav a:focus-visible::after {
+        opacity: 1;
+        transform: scale(1.25)
+    }
+
+    .jump nav a[aria-current=true]::after {
+        background: var(--coral);
+        opacity: 1;
+        transform: scale(1.5)
+    }
+
+    .jump nav a span {
+        position: absolute;
+        right: 1.9rem;
+        white-space: nowrap;
+        padding: .32rem .75rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: .82rem;
+        font-weight: 700;
+        opacity: 0;
+        transform: translateX(.3rem);
+        pointer-events: none;
+        transition: opacity .15s, transform .15s
+    }
+
+    :root[data-theme=dark] .jump nav a span {
+        background: rgba(24, 21, 20, .9);
+        border: 1px solid var(--glass-border);
+        color: var(--ink);
+        box-shadow: var(--glass-rim), var(--glass-shadow)
+    }
+
+    .jump nav a:hover span,
+    .jump nav a:focus-visible span,
+    .jump nav a[aria-current=true]:focus span {
+        opacity: 1;
+        transform: none
+    }
+}
+
+@media print {
+    .jump {
+        display: none !important
+    }
+}
