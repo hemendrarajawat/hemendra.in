@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
     <div class="foot-links">
-      {SOCIALS.map((s) => <a class="fbtn" href={s.href} rel="me noopener"><Icon name={s.icon} />{s.label}</a>)}
+      {SOCIALS.map((s) => <a class="fbtn" href={s.href} target="_blank" rel="me noopener"><Icon name={s.icon} />{s.label}</a>)}
       <a class="fbtn" href="/rss.xml"><Icon name="rss" />RSS feed</a>
     </div>
     <div class="foot-base">
@@ -29,7 +29,7 @@ const year = new Date().getFullYear();
         <a href="/privacy/">Privacy</a>
         <a href="/tags/">Tags</a>
         <a href="/search/">Search</a>
-        <a href={SITE.repo} rel="noopener">Source</a>
+        <a href={SITE.repo} target="_blank" rel="noopener">Source</a>
       </nav>
     </div>
   </div>

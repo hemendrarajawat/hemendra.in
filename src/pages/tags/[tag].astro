@@ -3,16 +3,22 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/listings.css';
 import PostRow from '../../components/PostRow.astro';
 import Pagination from '../../components/Pagination.astro';
-import { getPosts, getProjects, tagsOf, uniq, PAGE_SIZE } from '../../lib/content';
+import { getTagIndex, PAGE_SIZE } from '../../lib/content';
 export async function getStaticPaths() {
-  const posts = await getPosts(); const projects = await getProjects();
-  const tags = uniq([...posts, ...projects].flatMap(tagsOf));
-  return tags.map((tag) => ({ params: { tag }, props: { posts: posts.filter((p) => tagsOf(p).includes(tag)), projects: projects.filter((p) => tagsOf(p).includes(tag)) } }));
+  const { postsByTag, projectsByTag, counts } = await getTagIndex();
+  return counts.map(([tag]) => ({
+    params: { tag },
+    props: {
+      posts: postsByTag.get(tag) ?? [],
+      projects: projectsByTag.get(tag) ?? [],
+    },
+  }));
 }
 const { tag } = Astro.params;
 const { posts, projects } = Astro.props;
-const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE), Math.ceil(projects.length / PAGE_SIZE));
 const pagePosts = posts.slice(0, PAGE_SIZE);
+const pageProjects = projects.slice(0, PAGE_SIZE);
 ---
 <Base title={`#${tag}`} description={`Notes and projects tagged ${tag}.`}>
   <header class="page-head field">
@@ -23,7 +29,7 @@ const pagePosts = posts.slice(0, PAGE_SIZE);
   </header>
   <div class="wrap page-body">
     {pagePosts.length > 0 && <><h2 class="group-title" style="margin-top:0">Blog</h2><ul class="rows">{pagePosts.map((p) => <PostRow post={p} thumb={false} />)}</ul></>}
-    {projects.length > 0 && <><h2 class="group-title">Projects</h2><ul class="rows">{projects.map((p) => <PostRow post={p} thumb={false} base="/projects" />)}</ul></>}
+    {pageProjects.length > 0 && <><h2 class="group-title">Projects</h2><ul class="rows">{pageProjects.map((p) => <PostRow post={p} thumb={false} base="/projects" />)}</ul></>}
     <Pagination page={1} totalPages={totalPages} base={`/tags/${tag}`} />
   </div>
 </Base>

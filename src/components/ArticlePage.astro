@@ -6,7 +6,7 @@ import '../styles/tags.css';
 import Subscribe from './Subscribe.astro';
 import Icon from './Icon.astro';
 import Picture from './Picture.astro';
-import { fmtDate, readingMinutes, tagsOf, catsOf, titleCase, SITE, type Post, type Project } from '../lib/content';
+import { fmtDate, readingMinutesOf, tagsOf, catsOf, titleCase, SITE, type Post, type Project } from '../lib/content';
 import articleData from '../data/article.json';
 interface Props { entry: Post | Project; section: 'blog' | 'projects'; prev?: Post | Project; next?: Post | Project }
 const { entry, section, prev, next } = Astro.props;
@@ -51,11 +51,11 @@ const ld = {
         {entry.data.description && <p class="dek">{entry.data.description}</p>}
         <dl class="facts">
           {pubDate && <div><dt>Published</dt><dd><time datetime={pubDate.toISOString()}>{fmtDate(pubDate)}</time></dd></div>}
-          {!isProject && <div><dt>Reading time</dt><dd>{readingMinutes(entry.body)} min</dd></div>}
+          {!isProject && <div><dt>Reading time</dt><dd>{readingMinutesOf(entry)} min</dd></div>}
           {!isProject && <div class="fact-rss"><dt class="sr-only">Subscribe</dt><dd><a href="/rss.xml" title="Follow new notes in a feed reader"><Icon name="rss" />RSS feed</a></dd></div>}
           {updated && <div><dt>Updated</dt><dd>{fmtDate(updated)}</dd></div>}
           {isProject && entry.data.stack.length > 0 && <div><dt>Built with</dt><dd>{entry.data.stack.join(', ')}</dd></div>}
-          {isProject && entry.data.links.map((l) => <div><dt>{l.label}</dt><dd><a href={l.href} rel="noopener">{new URL(l.href).hostname.replace(/^www\./, '')}</a></dd></div>)}
+          {isProject && entry.data.links.map((l) => <div><dt>{l.label}</dt><dd><a href={l.href} target="_blank" rel="noopener">{new URL(l.href).hostname.replace(/^www\./, '')}</a></dd></div>)}
           {entry.data.draft && <div><dt>Status</dt><dd>Draft, not published</dd></div>}
         </dl>
       </div>

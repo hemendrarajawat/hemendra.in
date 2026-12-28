@@ -6,10 +6,11 @@ import '../styles/jump.css';
 import Desk from '../components/Desk.astro';
 import Path from '../components/Path.astro';
 import Picture from '../components/Picture.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import Subnav from '../components/Subnav.astro';
 import { STATS, HOW_I_WORK, ETHOS } from '../lib/profile';
 import homeData from '../data/home.json';
-import { getPosts, getProjects, fmtShort, readingMinutes, tagsOf, SITE } from '../lib/content';
+import { getPosts, getProjects, fmtShort, readingMinutesOf, tagsOf, SITE } from '../lib/content';
 
 const posts = (await getPosts()).slice(0, 3);
 const projects = (await getProjects()).slice(0, 3);
@@ -123,15 +124,7 @@ const arrow = 'M7 17 17 7M8 7h9v9';
           <a class="sec-more" href="/projects/">All projects</a>
         </div>
         <div class={projects.length >= 3 ? 'cards three' : projects.length === 2 ? 'cards two' : 'cards'}>
-          {projects.map((p, i) => (
-            <a class="card rv" style={`--c:var(--${p.data.accent ?? 'peach'});--gc:var(--glass-${p.data.accent ?? 'peach'});--d:${i * 80}ms`} href={`/projects/${p.id}/`}>
-              <div class="shot">{p.data.cover && <Picture src={p.data.cover.image} alt="" widths={[360, 600, 800]} sizes="(max-width: 760px) 82vw, 320px" loading="lazy" />}</div>
-              {(p.data.status || p.data.kind) && <div class="kind-row">{p.data.status && <span class="st">{p.data.status}</span>}{p.data.kind && <span>{p.data.kind}</span>}</div>}
-              <h3>{p.data.title}</h3>
-              <p>{p.data.description}</p>
-              <div class="meta"><span>{p.data.stack.slice(0, 3).join(' · ')}</span></div>
-            </a>
-          ))}
+          {projects.map((p, i) => <ProjectCard project={p} index={i} delayStep={80} />)}
         </div>
       </div>
     </section>
@@ -172,7 +165,7 @@ const arrow = 'M7 17 17 7M8 7h9v9';
             <div class="tx">
               <h3>{p.data.title}</h3>
               {p.data.description && <p>{p.data.description}</p>}
-              <div class="meta">{p.data.date && <span>{fmtShort(p.data.date)}</span>}<span>{readingMinutes(p.body)} min read</span>{tagsOf(p).slice(0, 1).map((t) => <span>#{t}</span>)}</div>
+              <div class="meta">{p.data.date && <span>{fmtShort(p.data.date)}</span>}<span>{readingMinutesOf(p)} min read</span>{tagsOf(p).slice(0, 1).map((t) => <span>#{t}</span>)}</div>
             </div>
           </a>
         ))}
@@ -181,25 +174,6 @@ const arrow = 'M7 17 17 7M8 7h9v9';
   </section>
 </Base>
 
-<script>
-  // A greeting that changes language (reduced motion: stays put) and a live clock for India.
-  const el = document.querySelector<HTMLElement>('[data-greet]');
-  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const words = ['Hello', 'नमस्ते', 'Hi there', 'Namaste', 'Hey'];
-    let i = 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      i = (i + 1) % words.length;
-      el.textContent = words[i];
-    }, 2600);
-  }
-  const clock = document.querySelector<HTMLElement>('[data-clock]');
-  if (clock) {
-    const fmtIst = () => {
-      const d = new Date(Date.now() + 19800000);
-      const h = d.getUTCHours(), m = d.getUTCMinutes();
-      return `${h % 12 || 12}:${m < 10 ? '0' : ''}${m} ${h >= 12 ? 'pm' : 'am'}`;
-    };
-    setInterval(() => { if (!document.hidden) clock.textContent = fmtIst(); }, 20000);
-  }
+<script is:inline>
+  !function(){var el=document.querySelector('[data-greet]');if(el&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var w=['Hello','नमस्ते','Hi there','Namaste','Hey'],i=0;setInterval(function(){if(!document.hidden){i=(i+1)%w.length;el.textContent=w[i]}},2600)}var cl=document.querySelector('[data-clock]');if(cl){setInterval(function(){if(document.hidden)return;var d=new Date(Date.now()+19800000),h=d.getUTCHours(),m=d.getUTCMinutes();cl.textContent=(h%12||12)+':'+(m<10?'0':'')+m+' '+(h>=12?'pm':'am')},20000)}}();
 </script>

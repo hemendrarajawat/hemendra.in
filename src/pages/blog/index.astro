@@ -7,19 +7,12 @@ import PostRow from '../../components/PostRow.astro';
 import Subnav from '../../components/Subnav.astro';
 import Pagination from '../../components/Pagination.astro';
 import Icon from '../../components/Icon.astro';
-import { getPosts, tagsOf, catsOf, titleCase, uniq, PAGE_SIZE } from '../../lib/content';
+import { getPosts, getBlogTaxonomy, PAGE_SIZE } from '../../lib/content';
 import blogData from '../../data/blog.json';
-const posts = await getPosts();
+const [posts, { cats, tags }] = await Promise.all([getPosts(), getBlogTaxonomy()]);
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 const pagePosts = posts.slice(0, PAGE_SIZE);
 const paginated = totalPages > 1;
-const tags = uniq(posts.flatMap(tagsOf));
-const cats = uniq(posts.flatMap(catsOf)).map((c) => ({
-  key: c,
-  href: `/categories/${c}/`,
-  label: titleCase(c),
-  count: posts.filter((p) => catsOf(p).includes(c)).length,
-}));
 ---
 <Base title="Blog" description={blogData.description}>
   <header class="page-head field">

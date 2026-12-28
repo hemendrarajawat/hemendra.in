@@ -27,9 +27,14 @@ export const plainText = (md = '') =>
     .trim()
     .slice(0, 6000);
 
-export const tokenize = (s: string) => s.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
+export const tokenize = (s: string) => s.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
 
-export const shardFor = (tok: string) => (/^[a-z0-9]/.test(tok[0] ?? '') ? tok[0] : '_');
+export const shardFor = (tok: string) => {
+  const a = /^[a-z0-9]$/.test(tok[0] ?? '') ? tok[0] : '_';
+  if (tok.length < 2) return a;
+  const b = /^[a-z0-9]$/.test(tok[1] ?? '') ? tok[1] : '_';
+  return a + b;
+};
 
 let bundlePromise: Promise<SearchBundle> | null = null;
 

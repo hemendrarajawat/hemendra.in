@@ -11,8 +11,8 @@ const ext = 'M7 17 17 7M8 7h9v9';
       <h3>{p.name}</h3>
       <p>{p.blurb}</p>
       <div class="links">
-        <a href={`https://github.com/${GITHUB_USER}/${p.repo}`} rel="noopener" aria-label={`${p.name} on GitHub`}>GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ext} /></svg></a>
-        {'href2' in p && p.href2 && <a href={p.href2.href} rel="noopener">{p.href2.label} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ext} /></svg></a>}
+        <a href={`https://github.com/${GITHUB_USER}/${p.repo}`} target="_blank" rel="noopener" aria-label={`${p.name} on GitHub`}>GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ext} /></svg></a>
+        {'href2' in p && p.href2 && <a href={p.href2.href} target="_blank" rel="noopener">{p.href2.label} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ext} /></svg></a>}
       </div>
     </li>
   ))}

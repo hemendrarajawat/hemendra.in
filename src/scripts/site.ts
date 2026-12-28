@@ -80,8 +80,13 @@ const loadChunk = (docId: number) => {
   return p;
 };
 
-const tokens = (q: string) => q.toLowerCase().split(/[^a-z0-9+#.]+/).filter(Boolean);
-const shardFor = (t: string) => (/^[a-z0-9]/.test(t[0] ?? '') ? t[0] : '_');
+const tokens = (q: string): string[] => q.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+const shardFor = (t: string) => {
+  const a = /^[a-z0-9]$/.test(t[0] ?? '') ? t[0] : '_';
+  if (t.length < 2) return a;
+  const b = /^[a-z0-9]$/.test(t[1] ?? '') ? t[1] : '_';
+  return a + b;
+};
 
 async function search(q: string): Promise<Hit[]> {
   const ts = tokens(q);
@@ -93,13 +98,15 @@ async function search(q: string): Promise<Hit[]> {
     return [];
   }
 
-  const shardKeys = [...new Set(ts.map(shardFor))];
-  const loadedShards = await Promise.all(shardKeys.map(loadShard));
+  // Only fetch body index shards for tokens >= 2 chars (1-char queries match title/tags/description).
+  const shardKeys = [...new Set(ts.filter((t) => t.length >= 2).map(shardFor))];
+  const loadedShards = shardKeys.length ? await Promise.all(shardKeys.map(loadShard)) : [];
   const shardByKey = new Map(shardKeys.map((k, i) => [k, loadedShards[i]]));
 
   // Build per-token body posting scores in O(matching words)
   const bodyMaps = ts.map((t) => {
     const map = new Map<number, number>();
+    if (t.length < 2) return map;
     const shard = shardByKey.get(shardFor(t)) ?? {};
     for (const [word, postings] of Object.entries(shard)) {
       if (word.includes(t)) {
@@ -152,7 +159,10 @@ if (page) {
   const input = $<HTMLInputElement>('input', page)!;
   const out = $('#search-results')!;
   const status = $('#search-status');
+  let searchSeq = 0;
+  let timer = 0;
   const run = async () => {
+    const seq = ++searchSeq;
     const q = input.value.trim();
     history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
     if (!q) {
@@ -162,7 +172,7 @@ if (page) {
     }
     const ts = tokens(q);
     const hits = await search(q);
-    if (input.value.trim() !== q) return;
+    if (seq !== searchSeq) return;
     if (!hits.length) {
       out.innerHTML = `<li class="empty-note">Nothing found for “${esc(q)}”. Browse the <a href="/tags/">tags</a> instead.</li>`;
       if (status) status.textContent = `No results found for ${q}.`;
@@ -171,13 +181,17 @@ if (page) {
     const chunks = await Promise.all(
       hits.map(({ doc }) => (doc._d.includes(ts[0]) ? Promise.resolve({} as Record<string, string>) : loadChunk(doc.id))),
     );
-    if (input.value.trim() !== q) return;
+    if (seq !== searchSeq) return;
     out.innerHTML = hits
       .map(({ doc }, idx) => `<li><a href="${doc.url}"><h3><span class="kind">${esc(doc.kind)}</span>${mark(doc.title, ts)}</h3><p>${mark(snippet(doc, chunks[idx][String(doc.id)] ?? '', ts), ts)}</p></a></li>`)
       .join('');
     if (status) status.textContent = `${hits.length} result${hits.length === 1 ? '' : 's'} for ${q}.`;
   };
-  input.addEventListener('input', run);
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    if (!input.value.trim()) run();
+    else timer = window.setTimeout(run, 60);
+  });
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) { input.value = q0; run(); }
   input.focus();
@@ -188,13 +202,15 @@ const dlg = $<HTMLDialogElement>('#palette');
 if (dlg) {
   const input = $<HTMLInputElement>('#palette-input', dlg)!;
   const list = $('#palette-list', dlg)!;
-  type Item = { label: string; href?: string; hint: string; run?: () => void };
+  type Item = { label: string; href?: string; hint: string; run?: () => void; _l?: string };
   const actions: Item[] = [
     ...(JSON.parse(dlg.dataset.actions ?? '[]') as Item[]),
     { label: 'Toggle light / dark', hint: 'Action', run: () => $('#theme-toggle')?.click() },
-  ];
+  ].map((a) => ({ ...a, _l: a.label.toLowerCase() }));
   let items: Item[] = [];
   let sel = 0;
+  let palSeq = 0;
+  let palTimer = 0;
 
   const render = (scrollSel = false) => {
     list.innerHTML = items.length
@@ -206,13 +222,15 @@ if (dlg) {
     if (scrollSel) $(`#opt-${sel}`, list)?.scrollIntoView({ block: 'nearest' });
   };
   const update = async () => {
+    const seq = ++palSeq;
     const q = input.value.trim();
     if (!q) items = actions;
     else {
       const ts = tokens(q);
       const hits = await search(q);
-      if (input.value.trim() !== q) return;
-      const act = actions.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
+      if (seq !== palSeq) return;
+      const ql = q.toLowerCase();
+      const act = actions.filter((a) => a._l!.includes(ql));
       items = [
         ...act,
         ...hits.map(({ doc }) => ({ label: `${mark(doc.title, ts)}`, href: doc.url, hint: doc.kind })),
@@ -221,14 +239,15 @@ if (dlg) {
     sel = 0;
     render(false);
   };
+  const warmIndex = () => { if (document.readyState === 'complete') void loadIndex().catch(() => {}); };
   const open = () => {
-    if (!dlg.open) dlg.showModal();
     input.value = '';
     items = actions;
     sel = 0;
     render(false);
-    input.focus();
-    setTimeout(loadIndex, 250);
+    if (!dlg.open) dlg.showModal();
+    if (document.activeElement !== input) requestAnimationFrame(() => input.focus({ preventScroll: true }));
+    void loadIndex().catch(() => {});
   };
   const go = (it?: Item) => {
     if (!it) return;
@@ -239,14 +258,22 @@ if (dlg) {
       else location.href = it.href;
     }
   };
-  $$('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
+  $$('[data-open-palette]').forEach((b) => {
+    b.addEventListener('click', open);
+    b.addEventListener('pointerenter', warmIndex, { once: true, passive: true });
+    b.addEventListener('focusin', warmIndex, { once: true, passive: true });
+  });
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dlg.open ? dlg.close() : open(); }
     else if (e.key === '/' && !typing && !dlg.open) { e.preventDefault(); open(); }
   });
-  input.addEventListener('input', update);
+  input.addEventListener('input', () => {
+    clearTimeout(palTimer);
+    if (!input.value.trim()) update();
+    else palTimer = window.setTimeout(update, 60);
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length - 1, sel + 1); render(true); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(true); }
@@ -282,6 +309,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* ── Pause off-screen infinite decorative animations ── */
+if ('IntersectionObserver' in window) {
+  const animTargets = $$('.hero, .head-art');
+  if (animTargets.length) {
+    const animIo = new IntersectionObserver((es) => {
+      for (const e of es) e.target.classList.toggle('off', !e.isIntersecting);
+    });
+    animTargets.forEach((el) => animIo.observe(el));
+  }
+}
+
 /* ── Jump-to: highlight the section in view; filter chips for lists ── */
 const jump = $('[data-jump]');
 if (jump) {
@@ -295,12 +333,24 @@ if (jump) {
   links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
   document.addEventListener('click', (e) => { if (!jump.contains(e.target as Node)) setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && jump.classList.contains('open')) { setOpen(false); btn.focus(); } });
+
+  let tops: number[] = [];
+  let threshold = innerHeight * 0.35;
+  let lastDocH = 0;
+  const measure = () => {
+    threshold = innerHeight * 0.35;
+    const sy = scrollY;
+    tops = targets.map((t) => t.el.getBoundingClientRect().top + sy);
+    lastDocH = document.documentElement.scrollHeight;
+  };
+
   let cur: HTMLAnchorElement | null = null;
   const sync = () => {
-    const threshold = innerHeight * 0.35;
+    if (!tops.length) measure();
+    const y = scrollY + threshold;
     let hit: HTMLAnchorElement | null = null;
-    for (const t of targets) {
-      if (t.el.getBoundingClientRect().top <= threshold) hit = t.a;
+    for (let i = 0; i < targets.length; i++) {
+      if (tops[i] <= y) hit = targets[i].a;
       else break;
     }
     if (hit === cur) return;
@@ -313,7 +363,13 @@ if (jump) {
   addEventListener('scroll', () => {
     if (!tick) tick = requestAnimationFrame(() => { tick = 0; sync(); });
   }, { passive: true });
-  requestAnimationFrame(() => { if (scrollY > 0 || location.hash) sync(); });
+  addEventListener('resize', () => { measure(); sync(); }, { passive: true });
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (document.documentElement.scrollHeight !== lastDocH) { measure(); sync(); }
+    }).observe(document.body);
+  }
+  requestAnimationFrame(() => { measure(); if (scrollY > 0 || location.hash) sync(); });
 }
 const chips = $('[data-chips]');
 if (chips) {
@@ -352,12 +408,14 @@ if (desk) {
   let z = 20;
   $$('.obj', desk).forEach((el) => {
     let sx = 0, sy = 0, ox = 0, oy = 0, cx = 0, cy = 0, moved = false, drag = false;
+    let bounds = { left: 0, right: 0, top: 0, bottom: 0 };
     const num = (v: string) => parseFloat(el.style.getPropertyValue(v)) || 0;
     el.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.button !== 0) return;
       drag = true; moved = false;
       sx = e.clientX; sy = e.clientY; ox = num('--dx'); oy = num('--dy');
       const r = el.getBoundingClientRect();
+      bounds = desk.getBoundingClientRect();
       cx = r.left + r.width / 2 - ox; cy = r.top + r.height / 2 - oy;
       el.setPointerCapture(e.pointerId);
       el.style.zIndex = String(++z);
@@ -367,9 +425,8 @@ if (desk) {
       if (!drag) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.hypot(dx, dy) > 4) { moved = true; hint?.classList.add('gone'); }
-      const s = desk.getBoundingClientRect();
-      const nx = Math.min(s.right - cx, Math.max(s.left - cx, ox + dx));
-      const ny = Math.min(s.bottom - cy, Math.max(s.top - cy, oy + dy));
+      const nx = Math.min(bounds.right - cx, Math.max(bounds.left - cx, ox + dx));
+      const ny = Math.min(bounds.bottom - cy, Math.max(bounds.top - cy, oy + dy));
       el.style.setProperty('--dx', `${nx}px`);
       el.style.setProperty('--dy', `${ny}px`);
     });
@@ -384,8 +441,17 @@ if (desk) {
 /* ── Article aids ── */
 const prose = $('.prose');
 if (prose) {
+  // Batch layout reads before DOM mutations to prevent forced synchronous reflow.
+  const overflowingMath = $$<HTMLElement>('.katex-display', prose).filter((el) => el.scrollWidth > el.clientWidth);
+  for (const el of overflowingMath) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'region');
+    el.setAttribute('aria-label', 'Math formula, scrolls sideways if it does not fit');
+  }
+
   // Heading anchors
-  $$('h2[id],h3[id],h4[id]', prose).forEach((h) => {
+  const headings = $$('h2[id],h3[id],h4[id]', prose);
+  headings.forEach((h) => {
     const a = document.createElement('a');
     a.className = 'anchor';
     a.href = `#${h.id}`;
@@ -402,40 +468,47 @@ if (prose) {
       setTimeout(() => (btn.textContent = 'Copy'), 1800);
     });
   });
-  // Make overflowing display-math equations keyboard-scrollable
-  $$<HTMLElement>('.katex-display', prose).forEach((el) => {
-    if (el.scrollWidth > el.clientWidth) {
-      el.tabIndex = 0;
-      el.setAttribute('role', 'region');
-      el.setAttribute('aria-label', 'Math formula, scrolls sideways if it does not fit');
-    }
-  });
-  // Progress bar
+  // Progress bar (zero-reflow during scroll via cached prose bounds)
   const bar = $('.progress');
   if (bar) {
     let ptick = 0;
-    const upd = () => {
+    let proseTop = 0;
+    let proseTotal = 1;
+    const measureBar = () => {
       const r = prose.getBoundingClientRect();
-      const total = r.height - innerHeight * 0.6;
-      bar.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / Math.max(1, total)))})`;
+      proseTop = r.top + scrollY;
+      proseTotal = Math.max(1, r.height - innerHeight * 0.6);
+    };
+    const upd = () => {
+      const pct = Math.min(1, Math.max(0, (scrollY - proseTop) / proseTotal));
+      bar.style.transform = `scaleX(${pct})`;
     };
     addEventListener('scroll', () => {
       if (!ptick) ptick = requestAnimationFrame(() => { ptick = 0; upd(); });
     }, { passive: true });
-    requestAnimationFrame(upd);
+    addEventListener('resize', () => { measureBar(); upd(); }, { passive: true });
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => { measureBar(); upd(); }).observe(prose);
+    }
+    requestAnimationFrame(() => { measureBar(); upd(); });
   }
   // TOC scrollspy
   const links = $$<HTMLAnchorElement>('.toc a');
   if (links.length && 'IntersectionObserver' in window) {
     const map = new Map(links.map((a) => [a.hash.slice(1), a]));
+    let activeLink: HTMLAnchorElement | null = null;
     const spy = new IntersectionObserver((es) => {
-      es.forEach((e) => {
+      for (const e of es) {
         if (e.isIntersecting) {
-          links.forEach((l) => l.classList.remove('on'));
-          map.get(e.target.id)?.classList.add('on');
+          const nextLink = map.get(e.target.id) ?? null;
+          if (nextLink && nextLink !== activeLink) {
+            activeLink?.classList.remove('on');
+            nextLink.classList.add('on');
+            activeLink = nextLink;
+          }
         }
-      });
+      }
     }, { rootMargin: '-15% 0px -75% 0px' });
-    $$('h2[id],h3[id],h4[id]', prose).forEach((h) => spy.observe(h));
+    headings.forEach((h) => spy.observe(h));
   }
 }

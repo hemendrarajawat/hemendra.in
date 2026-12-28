@@ -3,13 +3,12 @@ import Base from '../../../../layouts/Base.astro';
 import '../../../../styles/listings.css';
 import PostRow from '../../../../components/PostRow.astro';
 import Pagination from '../../../../components/Pagination.astro';
-import { getPosts, catsOf, titleCase, uniq, PAGE_SIZE } from '../../../../lib/content';
+import { getBlogTaxonomy, titleCase, PAGE_SIZE } from '../../../../lib/content';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const { postsByCategory } = await getBlogTaxonomy();
   const paths = [];
-  for (const category of uniq(posts.flatMap(catsOf))) {
-    const filtered = posts.filter((p) => catsOf(p).includes(category));
+  for (const [category, filtered] of postsByCategory) {
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     for (let page = 2; page <= totalPages; page++) {
       paths.push({
