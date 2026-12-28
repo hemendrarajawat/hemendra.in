@@ -8,6 +8,7 @@ import remarkOutputBlock from './src/plugins/remark-output-block.mjs';
 import rehypeCodeBlock, { shikiCodeTitle } from './src/plugins/rehype-code-block.mjs';
 import rehypeTableWrap from './src/plugins/rehype-table-wrap.mjs';
 import rehypeOptimizeImages from './src/plugins/rehype-optimize-images.mjs';
+import rehypeExternalLinks from './src/plugins/rehype-external-links.mjs';
 import { flushImageJobs } from './src/lib/images.mjs';
 
 const isDevMode = process.env.NODE_ENV !== 'production';
@@ -82,6 +83,7 @@ export default defineConfig({
         rehypeCodeBlock,
         rehypeTableWrap,
         rehypeOptimizeImages,
+        rehypeExternalLinks,
       ],
     }),
     shikiConfig: {

@@ -3,11 +3,15 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/cards.css';
 import '../../styles/listings.css';
 import GithubCards from '../../components/GithubCards.astro';
+import Pagination from '../../components/Pagination.astro';
 import Picture from '../../components/Picture.astro';
-import { getProjects } from '../../lib/content';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects, PAGE_SIZE } from '../../lib/content';
 import { GITHUB_USER } from '../../lib/profile';
 import projectsData from '../../data/projects.json';
 const projects = await getProjects();
+const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
+const pageProjects = projects.slice(0, PAGE_SIZE);
 ---
 <Base title="Projects" description={projectsData.description}>
   <header class="page-head field">
@@ -21,24 +25,17 @@ const projects = await getProjects();
     <section id="projects" aria-labelledby="projects-h">
       <h2 class="sr-only" id="projects-h">Projects</h2>
       <p class="proj-lede">{projectsData.lede}</p>
-      <div class={projects.length >= 3 ? 'cards three' : projects.length === 2 ? 'cards two' : 'cards'}>
-        {projects.map((p, i) => (
-          <a class="card rv" style={`--c:var(--${p.data.accent ?? 'peach'});--gc:var(--glass-${p.data.accent ?? 'peach'});--d:${i * 70}ms`} href={`/projects/${p.id}/`}>
-            <div class="shot">{p.data.cover && <Picture src={p.data.cover.image} alt="" widths={[360, 600, 800]} sizes="(max-width: 760px) 82vw, 320px" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />}</div>
-            {(p.data.status || p.data.kind) && <div class="kind-row">{p.data.status && <span class="st">{p.data.status}</span>}{p.data.kind && <span>{p.data.kind}</span>}</div>}
-            <h3>{p.data.title}</h3>
-            <p>{p.data.description}</p>
-            <div class="meta"><span>{p.data.stack.slice(0, 3).join(' · ')}</span></div>
-          </a>
-        ))}
+      <div class={pageProjects.length >= 3 ? 'cards three' : pageProjects.length === 2 ? 'cards two' : 'cards'}>
+        {pageProjects.map((p, i) => <ProjectCard project={p} index={i} eager={i === 0} />)}
       </div>
+      <Pagination page={1} totalPages={totalPages} base="/projects" />
     </section>
     <section class="gh-head" id="github" aria-labelledby="gh-h">
       <div>
         <h2 class="sub-title" id="gh-h">On <em>GitHub</em></h2>
         <p>Selected public repositories at github.com/{GITHUB_USER}: smaller tools, component libraries and notebooks.</p>
       </div>
-      <a class="sec-more" href={`https://github.com/${GITHUB_USER}?tab=repositories`} rel="noopener">See all repositories</a>
+      <a class="sec-more" href={`https://github.com/${GITHUB_USER}?tab=repositories`} target="_blank" rel="noopener">See all repositories</a>
     </section>
     <GithubCards />
   </div>

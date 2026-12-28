@@ -171,9 +171,14 @@
     margin: 0
 }
 
+.gh-head>div {
+    flex: 1 1 24rem;
+    min-width: 0
+}
+
 .gh-head p {
     color: var(--ink-2);
-    max-width: 34rem;
+    max-width: none;
     margin-top: .5rem
 }
 

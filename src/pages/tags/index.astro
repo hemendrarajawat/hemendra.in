@@ -2,12 +2,9 @@
 import HeadArt from '../../components/HeadArt.astro';
 import Base from '../../layouts/Base.astro';
 import '../../styles/listings.css';
-import { getPosts, getProjects, tagsOf } from '../../lib/content';
+import { getTagIndex } from '../../lib/content';
 import miscData from '../../data/misc.json';
-const all = [...(await getPosts()), ...(await getProjects())];
-const counts = new Map<string, number>();
-all.flatMap(tagsOf).forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
-const tags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const { counts: tags } = await getTagIndex();
 ---
 <Base title="Tags" description="Browse notes and projects by topic.">
   <header class="page-head field">

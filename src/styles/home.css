@@ -283,6 +283,13 @@
         will-change: transform
     }
 
+    .hero.off .pulse::after,
+    .hero.off .mug .chill-a,
+    .hero.off .mug .chill-b,
+    .hero.off .stamp .ring {
+        animation-play-state: paused
+    }
+
     @keyframes spin {
         to {
             transform: rotate(360deg)

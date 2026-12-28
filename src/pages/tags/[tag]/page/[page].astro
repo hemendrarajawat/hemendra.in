@@ -3,18 +3,24 @@ import Base from '../../../../layouts/Base.astro';
 import '../../../../styles/listings.css';
 import PostRow from '../../../../components/PostRow.astro';
 import Pagination from '../../../../components/Pagination.astro';
-import { getPosts, tagsOf, uniq, PAGE_SIZE } from '../../../../lib/content';
+import { getTagIndex, PAGE_SIZE } from '../../../../lib/content';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const { postsByTag, projectsByTag, counts } = await getTagIndex();
   const paths = [];
-  for (const tag of uniq(posts.flatMap(tagsOf))) {
-    const filtered = posts.filter((p) => tagsOf(p).includes(tag));
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  for (const [tag] of counts) {
+    const posts = postsByTag.get(tag) ?? [];
+    const projects = projectsByTag.get(tag) ?? [];
+    const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE), Math.ceil(projects.length / PAGE_SIZE));
     for (let page = 2; page <= totalPages; page++) {
       paths.push({
         params: { tag, page: String(page) },
-        props: { page, totalPages, pagePosts: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) },
+        props: {
+          page,
+          totalPages,
+          pagePosts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+          pageProjects: projects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+        },
       });
     }
   }
@@ -22,9 +28,9 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.params;
-const { page, totalPages, pagePosts } = Astro.props;
+const { page, totalPages, pagePosts, pageProjects } = Astro.props;
 ---
-<Base title={`#${tag} — Page ${page}`} description={`Notes tagged ${tag}.`}>
+<Base title={`#${tag} — Page ${page}`} description={`Notes and projects tagged ${tag}.`}>
   <header class="page-head field">
     <div class="wrap">
       <a class="back" href="/tags/">All tags</a>
@@ -32,8 +38,8 @@ const { page, totalPages, pagePosts } = Astro.props;
     </div>
   </header>
   <div class="wrap page-body">
-    <h2 class="group-title" style="margin-top:0">Blog — Page {page}</h2>
-    <ul class="rows">{pagePosts.map((p) => <PostRow post={p} thumb={false} />)}</ul>
+    {pagePosts.length > 0 && <><h2 class="group-title" style="margin-top:0">Blog — Page {page}</h2><ul class="rows">{pagePosts.map((p) => <PostRow post={p} thumb={false} />)}</ul></>}
+    {pageProjects.length > 0 && <><h2 class="group-title">Projects — Page {page}</h2><ul class="rows">{pageProjects.map((p) => <PostRow post={p} thumb={false} base="/projects" />)}</ul></>}
     <Pagination page={page} totalPages={totalPages} base={`/tags/${tag}`} />
   </div>
 </Base>

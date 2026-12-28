@@ -27,7 +27,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
       <Picture class="head-art-img" src="/illustrations/hemendra-consultant.webp" alt="" widths={[320, 442]} sizes="280px" fetchpriority="high" desktopOnly />
       <h1 class="display">Career</h1>
       <p class="sub">From a summer internship to technical lead at Deloitte, backed by certified machine learning, deep learning and GenAI skills.</p>
-      <div class="actions"><a class="btn solid" href={SITE.resume} download="Hemendra Singh Rajawat - Resume.pdf"><Icon name="download" class="ic" />Download resume</a>{SITE.social.linkedin && <a class="btn" href={SITE.social.linkedin} rel="noopener"><Icon name="linkedin" class="ic" />LinkedIn</a>}</div>
+      <div class="actions"><a class="btn solid" href={SITE.resume} download="Hemendra Singh Rajawat - Resume.pdf"><Icon name="download" class="ic" />Download resume</a>{SITE.social.linkedin && <a class="btn" href={SITE.social.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" class="ic" />LinkedIn</a>}</div>
     </div>
   </header>
   <div class="wrap page-body">
@@ -61,7 +61,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
         {CERTS.map((c, i) => (
           <li class="cert rv" style={`--d:${(i % 4) * 60}ms`}>
             {c.url
-              ? <a href={c.url} rel="noopener" class="cert-link"><b>{c.name}</b><Icon name="external" class="cert-ext" /></a>
+              ? <a href={c.url} target="_blank" rel="noopener" class="cert-link"><b>{c.name}</b><Icon name="external" class="cert-ext" /></a>
               : <b>{c.name}</b>
             }
             <span>{c.by}</span><small>{c.when}</small>
@@ -95,7 +95,7 @@ import { CERTS, AWARDS, EDUCATION, LEADERSHIP } from '../../lib/profile';
             </div>
             <h3>{e.degree}</h3>
             <p class="edu-field">{e.field}</p>
-            <p class="by"><a href={e.url} rel="noopener">{e.school}<Icon name="external" /></a></p>
+            <p class="by"><a href={e.url} target="_blank" rel="noopener">{e.school}<Icon name="external" /></a></p>
             <ul class="edu-meta">
               <li><Icon name="pin" />{e.place}</li>
               <li><b>{e.when}</b></li>

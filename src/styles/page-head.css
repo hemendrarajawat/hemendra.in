@@ -20,7 +20,7 @@
 
 .page-head .sub {
     margin-top: clamp(.85rem, 2vw, 1.25rem);
-    max-width: 60rem;
+    max-width: none;
     font-size: clamp(1rem, .95rem + .3vw, 1.15rem);
     line-height: 1.58;
     color: var(--ink-2)
@@ -28,7 +28,7 @@
 
 @media (min-width:820px) {
     .page-head .wrap:has(.head-art, .head-art-img) .sub {
-        max-width: min(60rem, calc(100% - 24rem))
+        max-width: calc(100% - 24rem)
     }
 }
 
@@ -124,6 +124,10 @@
             50% {
                 transform: translateY(-8px) rotate(calc(var(--r, 0deg) + 2.5deg))
             }
+        }
+
+        .head-art.off .ha {
+            animation-play-state: paused
         }
     }
 }

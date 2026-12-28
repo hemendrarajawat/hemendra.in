@@ -1,0 +1,41 @@
+---
+import Picture from './Picture.astro';
+import type { Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+  index: number;
+  eager?: boolean;
+  delayStep?: number;
+}
+
+const { project: p, index: i, eager = false, delayStep = 70 } = Astro.props;
+const accent = p.data.accent ?? 'peach';
+---
+<a
+  class="card rv"
+  style={`--c:var(--${accent});--gc:var(--glass-${accent});--d:${i * delayStep}ms`}
+  href={`/projects/${p.id}/`}
+>
+  <div class="shot">
+    {p.data.cover && (
+      <Picture
+        src={p.data.cover.image}
+        alt=""
+        widths={[360, 600, 800]}
+        sizes="(max-width: 760px) 82vw, 320px"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    )}
+  </div>
+  {(p.data.status || p.data.kind) && (
+    <div class="kind-row">
+      {p.data.status && <span class="st">{p.data.status}</span>}
+      {p.data.kind && <span>{p.data.kind}</span>}
+    </div>
+  )}
+  <h3>{p.data.title}</h3>
+  <p>{p.data.description}</p>
+  <div class="meta"><span>{p.data.stack.slice(0, 3).join(' · ')}</span></div>
+</a>

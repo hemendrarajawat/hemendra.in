@@ -170,6 +170,7 @@ body::after {
     z-index: -2;
     pointer-events: none;
     contain: strict;
+    transform: translateZ(0);
     background:
         radial-gradient(46rem 34rem at var(--g1x, 14%) var(--g1y, 8%), rgba(242, 107, 63, .42), transparent 62%),
         radial-gradient(44rem 34rem at var(--g2x, 86%) var(--g2y, 14%), rgba(98, 168, 250, .56), transparent 64%),
@@ -198,6 +199,7 @@ body::before {
     z-index: -1;
     pointer-events: none;
     contain: strict;
+    transform: translateZ(0);
     opacity: .055;
     background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAADFBMVEUdGhYdGhYdGhYdGhbFIH7ZAAAABHRSTlMAS5vrajFsmgAAAyBJREFUeNpFlgdCAzEMBFX+/2e8M7oQIM222hZT01tVU121+57fpzx19WzX5PWt9+683+n3uea9f19uv7Nv+8zwwl9WdojwNm8WcrazsDn9Hjn5Eibcy5k9ZO7kqyTLS2dTYmZDypvU84K+xXcwPy/++82RF/yVm6Ccey1Z4GY5CZKVT++Vdjq9vR+a3KWo7LpGOl0neeIyh03QFJLOivyb8nMmrb3kk0iVMtJDDduytll7B8dBv5KomCEn1QtWF4HakimlDu0l1La1vG2voIw80AzjSMq0RYqspdVUZE8JmSEQOqkTqZge1VIFUPBhgyY9UmUJW1nkcKYtD6wDxoLOQCC/S3gxKSrfvGNQeeRTPtor02cSgYPYKaJkGxkpEi6xCpr0wwjgb6CFBwO2C4P2FigLdsEOqJVJpgqZJ0uhXrudkQOpM4HvOZiWMmeC0z9/gr7oBCYHVwYKqajik5mkYWh5ZEsH7RFJ+oQ0TY80YTb12BKefMWIAQNiXNPhpnmFby2oDw0mBCSMy3Qti9LCKHh38xsKSB9VynhaRY1CgnNhPQPeUGhulmBbqI5RhR4OJ3KEzRBeiwBbPEZpkq4vYYIjIegLBYgg+IXvtLDvnkvVyX5aaTLM0hawjxPBfnDS6bowSp5tUFMKoY8RAfsX90vNXNaZ8yRgvfJCVPenDWhmlwv7G5XkK8VLGDAdhhI30XDKExneSWkdb+uKnml1fYJJMagWz7MfDQ2zaTwZJ+IiwL2/KRQSBAVAv6kh7jb2eJusfqYN+eQyklRDmH/JsD3yK8mxqIIpPPYSyIqzBgC77lWNpt7ylZ1MGXtSzK3j8A43pLc5+x2RHr0A4JU7joqDtJu5KtRjioPtKgqXgjr71Y1by9/9pNAeoWEMUAO4q3fv2N51Stl4RPccAec41NxKNf8Q361av2o//ngF7ZysNIs1nIBS6+2kE80XlSF9hqVboA6kN/amsrn9Pxc8ujEmjAZzn3NFucZFPRLJCyZgqaj7J8W7SbzKMX3Xw92IdqA8MSv3nlH9fOCU0N6inxQBC2ZQ2qLJ3sPH/4f+AO7IDU0f6hM+AAAAAElFTkSuQmCC")
 }
@@ -809,8 +811,6 @@ em {
     border: 1px solid color-mix(in oklab, var(--ink) 10%, var(--glass-border));
     background: var(--glass-sheen), var(--glass-bg-soft);
     box-shadow: var(--glass-rim);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     cursor: pointer;
     font-weight: 600;
     font-size: .92rem;
@@ -1030,6 +1030,7 @@ dialog.palette {
     box-shadow: var(--glass-rim), 0 30px 70px -20px rgba(30, 20, 10, .48);
     -webkit-backdrop-filter: var(--glass-blur-float);
     backdrop-filter: var(--glass-blur-float);
+    contain: layout style;
     overflow: hidden
 }
 
@@ -1360,9 +1361,10 @@ dialog.palette::backdrop {
         display: none
     }
 
-    .rows>li,
-    .prose .table-wrap,
-    .code-wrap {
+    .tag,
+    .prose>p,
+    .prose>ul,
+    .prose>ol {
         content-visibility: visible
     }
 }

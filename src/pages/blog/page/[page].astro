@@ -7,20 +7,13 @@ import PostRow from '../../../components/PostRow.astro';
 import Subnav from '../../../components/Subnav.astro';
 import Pagination from '../../../components/Pagination.astro';
 import Icon from '../../../components/Icon.astro';
-import { getPosts, tagsOf, catsOf, titleCase, uniq, PAGE_SIZE } from '../../../lib/content';
+import { getPosts, getBlogTaxonomy, PAGE_SIZE } from '../../../lib/content';
 import blogData from '../../../data/blog.json';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const [posts, { cats, tags }] = await Promise.all([getPosts(), getBlogTaxonomy()]);
   const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
   if (totalPages <= 1) return [];
-  const tags = uniq(posts.flatMap(tagsOf));
-  const cats = uniq(posts.flatMap(catsOf)).map((c) => ({
-    key: c,
-    href: `/categories/${c}/`,
-    label: titleCase(c),
-    count: posts.filter((p) => catsOf(p).includes(c)).length,
-  }));
   return Array.from({ length: totalPages - 1 }, (_, i) => {
     const page = i + 2;
     return {

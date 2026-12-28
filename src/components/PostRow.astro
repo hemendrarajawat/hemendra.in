@@ -1,6 +1,6 @@
 ---
 import Picture from './Picture.astro';
-import { fmtShort, readingMinutes, tagsOf, catsOf, type Post, type Project } from '../lib/content';
+import { fmtShort, readingMinutesOf, tagsOf, catsOf, type Post, type Project } from '../lib/content';
 interface Props { post: Post | Project; thumb?: boolean; base?: string }
 const { post, thumb = true, base = '/blog' } = Astro.props;
 const href = `${base}/${post.id}/`;
@@ -12,7 +12,7 @@ const cover = post.data.cover?.image;
     <div>
       <h3>{post.data.title}{post.data.draft && <>{' '}<span class="tagpill">Draft</span></>}</h3>
       {post.data.description && <p>{post.data.description}</p>}
-      <div class="meta"><span>{readingMinutes(post.body)} min read</span>{tagsOf(post).slice(0, 3).map((t) => <span>#{t}</span>)}</div>
+      <div class="meta"><span>{readingMinutesOf(post)} min read</span>{tagsOf(post).slice(0, 3).map((t) => <span>#{t}</span>)}</div>
     </div>
     {thumb && cover && <div class="thumb"><Picture src={cover} alt="" widths={[240, 480]} sizes="180px" loading="lazy" /></div>}
   </a>

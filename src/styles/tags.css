@@ -63,3 +63,8 @@
     border-color: var(--butter);
     color: var(--fx-ink)
 }
+
+.tagline>.tag:nth-child(n+30) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 6rem auto 2rem
+}

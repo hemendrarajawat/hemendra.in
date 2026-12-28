@@ -14,6 +14,16 @@ const dateMs = (d: Date | undefined) => (d ? +d : Date.now());
 let postsCache: Promise<Post[]> | null = null;
 let projectsCache: Promise<Project[]> | null = null;
 let rolesCache: Promise<Array<Role & { startIdx: number; endIdx: number; months: number; current: boolean }>> | null = null;
+let blogTaxCache: Promise<{
+  cats: Array<{ key: string; href: string; label: string; count: number }>;
+  postsByCategory: Map<string, Post[]>;
+  tags: string[];
+}> | null = null;
+let tagIndexCache: Promise<{
+  postsByTag: Map<string, Post[]>;
+  projectsByTag: Map<string, Project[]>;
+  counts: Array<[string, number]>;
+}> | null = null;
 
 export const getPosts = () => {
   if (!import.meta.env.PROD) postsCache = null;
@@ -70,11 +80,116 @@ export const titleCase = (s: string) =>
 
 export const uniq = <T>(a: T[]) => [...new Set(a)];
 
-export const tagsOf = (e: { data: { tags: string[] } }) => uniq(e.data.tags.map(slugify));
-export const catsOf = (e: { data: { categories: string[] } }) => uniq(e.data.categories.map(slugify));
+const tagsMemo = new WeakMap<object, string[]>();
+const catsMemo = new WeakMap<object, string[]>();
+const readingMemo = new WeakMap<object, number>();
 
-export const readingMinutes = (body = '') =>
-  Math.max(1, Math.round(body.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length / 220));
+export const tagsOf = (e: { data: { tags: string[] } }) => {
+  let cached = tagsMemo.get(e);
+  if (!cached) {
+    cached = uniq(e.data.tags.map(slugify));
+    tagsMemo.set(e, cached);
+  }
+  return cached;
+};
+
+export const catsOf = (e: { data: { categories: string[] } }) => {
+  let cached = catsMemo.get(e);
+  if (!cached) {
+    cached = uniq(e.data.categories.map(slugify));
+    catsMemo.set(e, cached);
+  }
+  return cached;
+};
+
+const countWords = (body = '') => {
+  const stripped = body.replace(/```[\s\S]*?```/g, ' ');
+  let words = 0;
+  let inWord = false;
+  for (let i = 0; i < stripped.length; i++) {
+    const c = stripped.charCodeAt(i);
+    const ws = c === 32 || c === 9 || c === 10 || c === 13;
+    if (ws) inWord = false;
+    else if (!inWord) {
+      inWord = true;
+      words++;
+    }
+  }
+  return Math.max(1, Math.round(words / 220));
+};
+
+export const readingMinutes = (body = '') => countWords(body);
+
+export const readingMinutesOf = (e: { body?: string }) => {
+  let cached = readingMemo.get(e);
+  if (cached === undefined) {
+    cached = countWords(e.body);
+    readingMemo.set(e, cached);
+  }
+  return cached;
+};
+
+/** Pre-indexed blog categories and tags in a single O(N) pass. */
+export const getBlogTaxonomy = () => {
+  if (!import.meta.env.PROD) blogTaxCache = null;
+  return (blogTaxCache ??= getPosts().then((posts) => {
+    const postsByCategory = new Map<string, Post[]>();
+    const tagSet = new Set<string>();
+    for (const post of posts) {
+      for (const c of catsOf(post)) {
+        let list = postsByCategory.get(c);
+        if (!list) {
+          list = [];
+          postsByCategory.set(c, list);
+        }
+        list.push(post);
+      }
+      for (const t of tagsOf(post)) tagSet.add(t);
+    }
+    const cats = [...postsByCategory.entries()].map(([key, list]) => ({
+      key,
+      href: `/categories/${key}/`,
+      label: titleCase(key),
+      count: list.length,
+    }));
+    return { cats, postsByCategory, tags: [...tagSet] };
+  }));
+};
+
+/** Pre-indexed posts and projects grouped by tag in a single O(N) pass. */
+export const getTagIndex = () => {
+  if (!import.meta.env.PROD) tagIndexCache = null;
+  return (tagIndexCache ??= Promise.all([getPosts(), getProjects()]).then(([posts, projects]) => {
+    const postsByTag = new Map<string, Post[]>();
+    const projectsByTag = new Map<string, Project[]>();
+    const countMap = new Map<string, number>();
+
+    for (const post of posts) {
+      for (const t of tagsOf(post)) {
+        let list = postsByTag.get(t);
+        if (!list) {
+          list = [];
+          postsByTag.set(t, list);
+        }
+        list.push(post);
+        countMap.set(t, (countMap.get(t) ?? 0) + 1);
+      }
+    }
+    for (const project of projects) {
+      for (const t of tagsOf(project)) {
+        let list = projectsByTag.get(t);
+        if (!list) {
+          list = [];
+          projectsByTag.set(t, list);
+        }
+        list.push(project);
+        countMap.set(t, (countMap.get(t) ?? 0) + 1);
+      }
+    }
+    const counts = [...countMap.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    return { postsByTag, projectsByTag, counts };
+  }));
+};
 
 export const fmtDate = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

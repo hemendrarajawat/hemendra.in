@@ -2,11 +2,12 @@
 import HeadArt from '../../components/HeadArt.astro';
 import Base from '../../layouts/Base.astro';
 import '../../styles/listings.css';
-import { getPosts, catsOf, titleCase } from '../../lib/content';
+import { getBlogTaxonomy } from '../../lib/content';
 import miscData from '../../data/misc.json';
-const counts = new Map<string, number>();
-(await getPosts()).flatMap(catsOf).forEach((c) => counts.set(c, (counts.get(c) ?? 0) + 1));
-const cats = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const { cats: rawCats } = await getBlogTaxonomy();
+const cats = rawCats
+  .map((c) => [c.key, c.label, c.count] as const)
+  .sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0]));
 ---
 <Base title="Categories" description={miscData.categories.subtitle}>
   <header class="page-head field">
@@ -14,6 +15,6 @@ const cats = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       <HeadArt kind="tags" /><h1 class="display">Categories</h1><p class="sub">{miscData.categories.subtitle}</p></div>
   </header>
   <div class="wrap page-body">
-    <div class="words">{cats.map(([c, n]) => <a href={`/categories/${c}/`}>{titleCase(c)}<sup>{n}</sup></a>)}</div>
+    <div class="words">{cats.map(([c, label, n]) => <a href={`/categories/${c}/`}>{label}<sup>{n}</sup></a>)}</div>
   </div>
 </Base>

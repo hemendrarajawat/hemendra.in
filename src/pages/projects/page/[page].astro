@@ -1,0 +1,47 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/cards.css';
+import '../../../styles/listings.css';
+import Pagination from '../../../components/Pagination.astro';
+import Picture from '../../../components/Picture.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { getProjects, PAGE_SIZE } from '../../../lib/content';
+import projectsData from '../../../data/projects.json';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
+  if (totalPages <= 1) return [];
+  return Array.from({ length: totalPages - 1 }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        page,
+        totalPages,
+        pageProjects: projects.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+      },
+    };
+  });
+}
+
+const { page, totalPages, pageProjects } = Astro.props;
+---
+<Base title={`Projects — Page ${page}`} description={projectsData.description}>
+  <header class="page-head field">
+    <div class="wrap">
+      <Picture class="head-art-img" src="/illustrations/hemendra-craft.webp" alt="" widths={[360, 720]} sizes="336px" fetchpriority="high" desktopOnly />
+      <h1 class="display">Projects</h1>
+      <p class="sub">{projectsData.subtitle}</p>
+    </div>
+  </header>
+  <div class="wrap page-body">
+    <section id="projects" aria-labelledby="projects-h">
+      <h2 class="sr-only" id="projects-h">Projects — Page {page}</h2>
+      <div class={pageProjects.length >= 3 ? 'cards three' : pageProjects.length === 2 ? 'cards two' : 'cards'}>
+        {pageProjects.map((p, i) => <ProjectCard project={p} index={i} eager={i === 0} />)}
+      </div>
+      <Pagination page={page} totalPages={totalPages} base="/projects" />
+    </section>
+  </div>
+</Base>
