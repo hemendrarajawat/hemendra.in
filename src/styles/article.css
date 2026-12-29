@@ -5,6 +5,15 @@
 @import './page-head.css';
 @import './pager.css';
 
+/* Soften ambient gradient field on reading pages (blog, projects, privacy) */
+body:has(.prose)::after {
+    opacity: .28
+}
+
+:root[data-theme=dark] body:has(.prose)::after {
+    opacity: .34
+}
+
 .article-head {
     padding: clamp(1.6rem, 4vw, 3rem) 0 clamp(1.4rem, 3vw, 2.2rem)
 }
